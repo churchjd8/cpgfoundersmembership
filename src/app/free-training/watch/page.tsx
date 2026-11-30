@@ -1,34 +1,37 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { cookies } from "next/headers";
-import { OfferCountdown } from "@/components/offer-countdown";
+import { redirect } from "next/navigation";
+import { FounderOfferSections } from "@/app/mba-for-cpg/founder-offer/offer-sections";
 import {
-  FOUNDER_GUARANTEE_DAYS,
   FOUNDER_OFFER_COOKIE,
-  FOUNDER_PRICE_USD,
   TRAINING_SUBTITLE,
   TRAINING_TITLE,
   readFounderOfferToken,
 } from "@/lib/founder-offer";
-import { MBA_LIST_PRICE_USD, MBA_PRICE_USD } from "@/lib/mba-offer";
-import { OfferReveal } from "./offer-reveal";
 
 export const metadata: Metadata = {
   title: `${TRAINING_TITLE} - Watch the Training`,
   robots: { index: false, follow: false },
 };
 
-// Minute of the recording where Jeff introduces the MBA for CPG. The offer
-// below the video stays hidden until then.
-const OFFER_MINUTE = Number(process.env.NEXT_PUBLIC_FREE_TRAINING_OFFER_MINUTE) || 40;
-
-export default async function FreeTrainingWatchPage() {
+// One page: the recording on top, the founder-offer sales page right below it.
+export default async function FreeTrainingWatchPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ started?: string }>;
+}) {
   const videoUrl = process.env.NEXT_PUBLIC_FREE_TRAINING_VIDEO_EMBED_URL;
-  const offer = readFounderOfferToken((await cookies()).get(FOUNDER_OFFER_COOKIE)?.value);
+  const stored = readFounderOfferToken((await cookies()).get(FOUNDER_OFFER_COOKIE)?.value);
+  // No window yet (the email was opened on another device than the one they
+  // registered on): start one, then come straight back here. If we are already
+  // back from that and there is still no cookie (cookies blocked), show the
+  // page at the regular price instead of redirecting forever.
+  if (!stored && !(await searchParams).started) redirect("/api/founder-offer/start?next=watch");
+  const offer = stored ?? { active: false, expiresAt: 0 };
 
   return (
     <>
-      <section className="bg-foreground text-white">
+      <section id="training" className="bg-foreground text-white">
         <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-14 lg:px-8">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">Free training with Jeff Church</p>
           <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{TRAINING_TITLE}</h1>
@@ -54,50 +57,18 @@ export default async function FreeTrainingWatchPage() {
               )}
             </div>
           </div>
-          <p className="mt-4 text-sm text-white/55">
-            About 45 minutes. Grab a notebook. We also emailed you this link so you can come back to it.
-          </p>
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-white/55">
+              About 45 minutes. Grab a notebook. We also emailed you this link so you can come back to it.
+            </p>
+            <a href="#founder-offer" className="shrink-0 text-sm font-bold text-gold underline-offset-4 hover:underline">
+              The MBA for CPG founder offer is below <span aria-hidden="true">&darr;</span>
+            </a>
+          </div>
         </div>
       </section>
 
-      <OfferReveal afterMinutes={OFFER_MINUTE}>
-        <section className="bg-card-flagship py-14 md:py-20">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <div className="rounded-2xl border border-accent/30 bg-white p-7 shadow-xl ring-2 ring-accent/20 sm:p-10">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">For everyone who watched</p>
-              <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">The MBA for CPG, at the founder price.</h2>
-              <p className="mt-4 text-lg leading-relaxed text-muted">
-                Those were five mistakes. The MBA for CPG is the whole curriculum: 8 modules, 450+ slides narrated by Jeff, his 5-year financial model, the Trade Spend Calculator, deck templates and the Playbook.
-              </p>
-
-              {offer?.active ? (
-                <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="text-sm text-muted line-through">Regular price ${MBA_LIST_PRICE_USD}</p>
-                    <p className="text-5xl font-bold text-accent">${FOUNDER_PRICE_USD}</p>
-                    <p className="mt-1 text-sm text-muted">{FOUNDER_GUARANTEE_DAYS}-day money-back guarantee</p>
-                  </div>
-                  <div>
-                    <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">Founder price ends in</p>
-                    <OfferCountdown expiresAt={offer.expiresAt} />
-                  </div>
-                </div>
-              ) : (
-                <p className="mt-8 text-lg font-semibold"><span className="text-muted font-normal line-through">${MBA_LIST_PRICE_USD}</span> One payment of ${MBA_PRICE_USD}. Lifetime access.</p>
-              )}
-
-              <div className="mt-8">
-                <Link
-                  href={offer?.active || !offer ? "/mba-for-cpg/founder-offer" : "/mba-for-cpg"}
-                  className="inline-flex w-full items-center justify-center rounded-lg bg-accent px-8 py-4 text-lg font-bold text-white transition hover:bg-accent-dark sm:w-auto"
-                >
-                  See everything inside <span className="ml-2" aria-hidden="true">&rarr;</span>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-      </OfferReveal>
+      <FounderOfferSections offer={offer} embedded />
     </>
   );
 }

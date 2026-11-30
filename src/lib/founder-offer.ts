@@ -1,7 +1,9 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-// The free training funnel: /free-training (register) -> /free-training/watch
-// -> /mba-for-cpg/founder-offer. Registering starts a window in which the MBA
+// The free training funnel: /free-training (register) -> /free-training/watch,
+// which is the recording with the founder-offer sales page right under it.
+// /mba-for-cpg/founder-offer is that same sales page on its own, for the
+// follow-up emails. Registering starts a window in which the MBA
 // for CPG sells at the founder price. It closes at midnight Pacific three days
 // later, not 72 hours to the minute, because the Kajabi follow-up emails go
 // out at fixed clock times and the last one says "ends tonight". The window
