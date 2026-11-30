@@ -87,3 +87,18 @@ export function readFounderOfferToken(token?: string | null) {
 
   return { expiresAt, active: Date.now() < expiresAt };
 }
+
+/**
+ * The deadline in words, matching the countdown: "tonight at midnight Pacific"
+ * on the last day, otherwise the weekday it ends on ("Thursday at midnight
+ * Pacific").
+ */
+export function founderDeadlineLabel(expiresAt: number) {
+  const pacificDay = (time: number) =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date(time));
+  if (pacificDay(Date.now()) === pacificDay(expiresAt)) return "tonight at midnight Pacific";
+  const weekday = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", weekday: "long" }).format(
+    new Date(expiresAt)
+  );
+  return `${weekday} at midnight Pacific`;
+}

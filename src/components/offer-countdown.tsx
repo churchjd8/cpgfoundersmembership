@@ -5,13 +5,14 @@ import { useEffect, useState } from "react";
 function remaining(expiresAt: number) {
   const diff = Math.max(0, expiresAt - Date.now());
   return {
-    hours: Math.floor(diff / (1000 * 60 * 60)),
+    days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+    hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
     minutes: Math.floor((diff / (1000 * 60)) % 60),
     seconds: Math.floor((diff / 1000) % 60),
   };
 }
 
-/** Hours, minutes and seconds left until a founder-offer deadline. */
+/** Days, hours, minutes and seconds left until a founder-offer deadline. */
 export function OfferCountdown({ expiresAt, dark = false }: { expiresAt: number; dark?: boolean }) {
   // Starts empty so the server render and the first client render match.
   const [time, setTime] = useState<ReturnType<typeof remaining> | null>(null);
@@ -27,6 +28,7 @@ export function OfferCountdown({ expiresAt, dark = false }: { expiresAt: number;
   }, [expiresAt]);
 
   const blocks = [
+    { value: time?.days, label: "Days" },
     { value: time?.hours, label: "Hours" },
     { value: time?.minutes, label: "Minutes" },
     { value: time?.seconds, label: "Seconds" },

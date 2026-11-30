@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { KlarnaMessaging } from "@/components/klarna-messaging";
 import { OfferCountdown } from "@/components/offer-countdown";
-import { FOUNDER_GUARANTEE_DAYS, FOUNDER_PRICE_USD } from "@/lib/founder-offer";
+import { FOUNDER_GUARANTEE_DAYS, FOUNDER_PRICE_USD, founderDeadlineLabel } from "@/lib/founder-offer";
 import { MBA_LIST_PRICE_USD, MBA_PRICE_USD, STRIPE_PUBLISHABLE_KEY } from "@/lib/mba-offer";
 import { CheckoutButton } from "./checkout-button";
 
@@ -99,7 +99,7 @@ export function FounderOfferSections({
     <div id="founder-offer" className="scroll-mt-4">
       {founder ? (
         <div className="bg-accent px-4 py-2.5 text-center text-xs font-bold uppercase tracking-[0.16em] text-white sm:text-sm">
-          Founder price for training registrants · ends at midnight Pacific
+          Founder price for training registrants · ends {founderDeadlineLabel(offer.expiresAt)}
         </div>
       ) : (
         <div className="bg-foreground px-4 py-2.5 text-center text-xs font-bold uppercase tracking-[0.16em] text-white/80 sm:text-sm">
