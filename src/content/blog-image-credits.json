@@ -1119,5 +1119,12 @@
     "photographerUrl": "https://www.pexels.com/@alleksana",
     "pexelsUrl": "https://www.pexels.com/photo/person-dipping-tea-bag-into-a-cup-4186906/",
     "query": "business email laptop coffee morning desk writing"
+  },
+  "cpg-minimum-order-quantity-moq-strategy": {
+    "photoId": 38336747,
+    "photographer": "ravencrow BI",
+    "photographerUrl": "https://www.pexels.com/@biravencrow",
+    "pexelsUrl": "https://www.pexels.com/photo/modern-beverage-bottling-factory-interior-38336747/",
+    "query": "food beverage factory production line manufacturing equipment"
   }
 }
