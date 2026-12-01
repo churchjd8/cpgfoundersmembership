@@ -17,19 +17,31 @@ function announce(message) {
   toastTimeout = setTimeout(() => toast.classList.remove('visible'), 3200);
 }
 async function copyText(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-    announce('Copied. Paste it into your assistant.');
-  } catch {
-    const field = document.createElement('textarea');
-    field.value = text;
-    field.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
-    (document.querySelector('dialog[open]') || document.body).append(field);
-    field.select();
-    const copied = document.execCommand('copy');
-    field.remove();
-    announce(copied ? 'Copied. Paste it into your assistant.' : 'Copy unavailable here. Select and copy the text directly.');
+  // Keep the copy inside the click gesture, including on mobile browsers.
+  // The asynchronous Clipboard API may wait indefinitely for a permission prompt.
+  const previousFocus = document.activeElement;
+  const field = document.createElement('textarea');
+  field.value = text;
+  field.readOnly = true;
+  field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;pointer-events:none';
+  (document.querySelector('dialog[open]') || document.body).append(field);
+  field.focus({preventScroll:true});
+  field.select();
+  field.setSelectionRange(0, text.length);
+  let copied = false;
+  try { copied = document.execCommand('copy'); } catch { /* Fall back below. */ }
+  field.remove();
+  previousFocus?.focus({preventScroll:true});
+  if (!copied && navigator.clipboard) {
+    try {
+      await Promise.race([
+        navigator.clipboard.writeText(text),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Clipboard unavailable')), 1500))
+      ]);
+      copied = true;
+    } catch { /* Show an honest manual-copy fallback. */ }
   }
+  announce(copied ? 'Copied. Paste it into your assistant.' : 'Select and copy the question or connection URL directly.');
 }
 function selectReport(button) {
   selectedReport = button.dataset.report;
