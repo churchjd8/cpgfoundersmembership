@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  async rewrites() {
+    // Standalone Babu redesign review page; keep the existing app routes intact.
+    return [{ source: "/new-babu", destination: "/new-babu/index.html" }];
+  },
   async redirects() {
     return [
       // /apply is the canonical application URL. /work-with-jeff is its own
