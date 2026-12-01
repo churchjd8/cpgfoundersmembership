@@ -4,9 +4,6 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { HONEYPOT_FIELD } from "@/lib/application-spam";
-import { ADVISORY_MIN_MONTHS, PRIVATE_ADVISORY_PRICE_USD, READINESS_OPTIONS } from "@/lib/advisory-offer";
-
-const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 const revenueStages = [
   "Pre-revenue",
@@ -18,9 +15,9 @@ const revenueStages = [
   "$10M+",
 ];
 
-// One application for everything. The price is stated up front and one
-// readiness question tells Joshua, before the call, who has accepted it.
-// Everyone still goes on to book; nobody is screened out by the answer.
+// One short application for everything, with no price on it. Asking founders
+// to accept a number before they had talked to anyone cut applications hard
+// (Nov 2026), so pricing lives in Joshua's reply email and on the intro call.
 export default function WorkWithJeffApplyPage() {
   const router = useRouter();
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
@@ -78,12 +75,6 @@ export default function WorkWithJeffApplyPage() {
             <p className="mt-6 text-lg text-white/70 max-w-2xl mx-auto leading-relaxed">
               Tell us where you are and what you&rsquo;re facing. As soon as you submit, you can
               book a 30-minute intro call with Joshua from Jeff&rsquo;s team to see if it&rsquo;s a fit.
-            </p>
-            <p className="mt-6 text-base text-white/80 max-w-2xl mx-auto leading-relaxed">
-              1:1 Private Advisory starts at{" "}
-              <strong className="text-white">{usd(PRIVATE_ADVISORY_PRICE_USD)}/month</strong> with a{" "}
-              <strong className="text-white">{ADVISORY_MIN_MONTHS}-month start</strong>. Jeff works with a
-              small number of founders at a time, so each engagement is built around your business.
             </p>
           </div>
         </div>
@@ -226,29 +217,6 @@ export default function WorkWithJeffApplyPage() {
                 placeholder="What specific outcome would change the trajectory of your business?"
                 className="w-full px-4 py-3 rounded-lg border border-border bg-white focus:outline-none focus:ring-2 focus:ring-accent resize-y"
               />
-            </div>
-
-            <div>
-              <fieldset>
-                <legend className="block text-sm font-medium mb-2">
-                  Advisory starts at {usd(PRIVATE_ADVISORY_PRICE_USD)}/month for {ADVISORY_MIN_MONTHS} months. Which is
-                  closest to where you are? <span className="text-red-500">*</span>
-                </legend>
-                <div className="space-y-2">
-                  {READINESS_OPTIONS.map((o) => (
-                    <label key={o.value} className="flex items-center gap-3 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="readiness"
-                        value={o.value}
-                        required
-                        className="h-4 w-4 text-accent border-border focus:ring-accent"
-                      />
-                      <span className="text-sm">{o.label}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
             </div>
 
             <div>

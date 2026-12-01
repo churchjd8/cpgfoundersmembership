@@ -1,10 +1,8 @@
-// 1:1 Private Advisory is shown publicly as "starting at" the Private price
-// with a 3-month start (homepage ladder, /work-with-jeff, /apply). The VIP
-// price is not printed anywhere public: Joshua offers VIP on the intro call to
-// brands that need more of Jeff's time. It is kept here for the internal
-// application email.
-//
-// Change a number here and every page moves together.
+// As of Dec 2026 no advisory price is printed on the public site. Showing
+// "starting at $1,997/mo" on /apply, /work-with-jeff and the homepage cut
+// applications, so the price now reaches founders in Joshua's reply email
+// (routines/application-reply-drafts.md) and on the intro call. VIP is only
+// raised by Joshua on the call. The numbers stay here for internal emails.
 
 export const PRIVATE_ADVISORY_PRICE_USD = 1997;
 export const VIP_ADVISORY_PRICE_USD = 4997;

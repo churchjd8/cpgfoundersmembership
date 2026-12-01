@@ -66,17 +66,17 @@ export function Header() {
             </div>
             <a href={BOOK_URL} className="text-sm font-medium text-muted hover:text-foreground transition-colors">The Book</a>
             <Link
-              href="/work-with-jeff"
+              href="/apply"
               className="px-4 py-2 text-sm font-semibold bg-accent hover:bg-accent-dark text-white rounded-lg transition-colors"
             >
-              Work with Jeff
+              Apply to work with Jeff
             </Link>
           </nav>
 
           {/* Mobile: the button stays in the bar, next to the menu */}
           <div className="lg:hidden flex items-center gap-1">
-            <Link href="/work-with-jeff" className="px-3 py-2 text-[13px] sm:text-sm font-semibold bg-accent hover:bg-accent-dark text-white rounded-lg transition-colors whitespace-nowrap">
-              Work with Jeff
+            <Link href="/apply" className="px-3 py-2 text-[13px] sm:text-sm font-semibold bg-accent hover:bg-accent-dark text-white rounded-lg transition-colors whitespace-nowrap">
+              Apply
             </Link>
           <button
             className="p-2 text-foreground"

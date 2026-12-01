@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ADVISORY_MIN_MONTHS, PRIVATE_ADVISORY_PRICE_USD } from "@/lib/advisory-offer";
+import { ADVISORY_MIN_MONTHS } from "@/lib/advisory-offer";
 import { STRATEGY_SESSION_CREDIT_DAYS, STRATEGY_SESSION_PRICE_USD } from "@/lib/strategy-session-offer";
 import { MBA_PRICE_USD } from "@/lib/mba-offer";
 import { TestimonialCarousel } from "../workwithjeff-2/testimonial-carousel";
@@ -80,7 +80,7 @@ export default function WorkWithJeff() {
       <ol className={styles.steps}>{phases.map(([when, title, body]) => <li key={title}><span>{when}</span><h4>{title}</h4><p>{body}</p></li>)}</ol>
 
       <div className={styles.offer}>
-        <div><p className={styles.offerPrice}><small>Starting at</small>{usd(PRIVATE_ADVISORY_PRICE_USD)}<span>/month · {ADVISORY_MIN_MONTHS}-month start</span></p><p className={styles.offerNote}>By application. More time with Jeff is available for brands that need it.</p></div>
+        <div><p className={styles.offerPrice}>By application<span>{ADVISORY_MIN_MONTHS}-month start</span></p><p className={styles.offerNote}>Apply and Joshua sends the options and pricing for where your business is. More time with Jeff is available for brands that need it.</p></div>
         <div className={styles.guarantee}><h4>The guarantee</h4><p>Participate fully, complete the pre-work, and work the strategy. If you don’t see a tangible return after three months, Jeff continues at no cost or refunds the initial engagement. Joshua walks you through the written terms before you commit.</p></div>
         <Link href="/apply" className={styles.offerButton}>Apply &amp; book an intro call <Arrow/></Link>
       </div>

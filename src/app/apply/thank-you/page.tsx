@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 };
 
 // An application goes straight to the intro call booking, no waiting on an
-// email. The price is already on /apply and /work-with-jeff, so Joshua's reply
-// (routines/application-reply-drafts.md) just points back to /work-with-jeff.
+// email. No price is shown on the site: Joshua's reply
+// (routines/application-reply-drafts.md) lays out the options and pricing.
 //
 // The booking is a link rather than the inline Cal.com embed: as of Nov 2026
 // cal.arkpartners.ai's frame-ancestors policy doesn't list this domain, so the
@@ -49,7 +49,7 @@ export default function ApplyThankYouPage() {
         </div>
 
         <p className="mt-6 text-center text-sm text-muted">
-          Want the details again before your call? Everything is on{" "}
+          Joshua will also email you the options and pricing. More on how it works is on{" "}
           <Link href="/work-with-jeff" className="text-accent font-semibold hover:underline">
             Work with Jeff
           </Link>
