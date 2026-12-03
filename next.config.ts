@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      { source: "/intensive", destination: "/offers", permanent: true },
+      { source: "/intensive/:path+", destination: "/offers", permanent: true },
       // /apply is the canonical application URL. /work-with-jeff is its own
       // page now (the offer ladder), so only its old subpaths still redirect.
       { source: "/work-with-jeff/:path+", destination: "/apply/:path+", permanent: true },
@@ -20,8 +22,7 @@ const nextConfig: NextConfig = {
       { source: "/advisory/:path+", destination: "/work-with-jeff", permanent: false },
       { source: "/workwithjeff-2", destination: "/work-with-jeff", permanent: true },
       { source: "/work-with-jeff-preview", destination: "/work-with-jeff", permanent: false },
-      // /intensive is live again (restored 2026-11-20): the unlisted, noindexed
-      // side-by-side of the two 3-Month Intensive tiers, sent by hand.
+      // /offers is the unlisted, noindexed pricing page, shared directly.
       { source: "/vip-advisory", destination: "/work-with-jeff", permanent: false },
       { source: "/vip-advisory/:path+", destination: "/work-with-jeff", permanent: false },
       { source: "/vip-day-apply", destination: "/apply", permanent: true },
