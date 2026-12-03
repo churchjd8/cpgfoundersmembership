@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PRIVATE_ADVISORY_PRICE_USD, VIP_ADVISORY_PRICE_USD, ADVISORY_MIN_MONTHS } from "@/lib/advisory-offer";
 import Link from "next/link";
 import Image from "next/image";
 import { HomeFooter } from "../new-homepage/home";
@@ -35,11 +36,13 @@ const sessionPoints = [
   `Start an intensive within ${STRATEGY_SESSION_CREDIT_DAYS} days and the full ${sessionPrice} is credited`,
 ];
 
+const usd = (amount: number) => `$${amount.toLocaleString("en-US")}`;
+
 const tiers = [
   {
     name: "3-Month Intensive",
-    price: "$2,500",
-    total: "$7,500 total, billed monthly",
+    price: usd(PRIVATE_ADVISORY_PRICE_USD),
+    total: `${usd(PRIVATE_ADVISORY_PRICE_USD * ADVISORY_MIN_MONTHS)} total for the first ${ADVISORY_MIN_MONTHS} months, billed monthly`,
     blurb:
       "For founders who want senior strategic guidance and a clear plan without needing Jeff in the weeds every week.",
     flagship: false,
@@ -60,8 +63,8 @@ const tiers = [
   },
   {
     name: "3-Month VIP Intensive",
-    price: "$5,000",
-    total: "$15,000 total, billed monthly",
+    price: usd(VIP_ADVISORY_PRICE_USD),
+    total: `${usd(VIP_ADVISORY_PRICE_USD * ADVISORY_MIN_MONTHS)} total for the first ${ADVISORY_MIN_MONTHS} months, billed monthly`,
     blurb:
       "For founders who want Jeff close, with more face time and a deeper, hands-on kickoff.",
     flagship: true,
@@ -134,9 +137,9 @@ export default function IntensivePage() {
       <div className={styles.headingRow}><div><p className={styles.eyebrow}>Choose your level of support</p><h2 id="options-title">The same commitment.<br/>More time when you need it.</h2></div><p>The difference is the kickoff, the cadence of your 1:1s, and the level of between-call support.</p></div>
       <div className={styles.tiers}>{tiers.map((tier) => <article key={tier.name} className={`${styles.tier} ${tier.flagship ? styles.vip : ""}`}>
         <p className={styles.eyebrow}>{tier.flagship ? "Closer support · Every other week" : "Focused support · Monthly"}</p><h3>{tier.name}</h3><p className={styles.tierIntro}>{tier.blurb}</p>
-        <div className={styles.price}><strong>{tier.price}</strong><span>/month</span></div><p className={styles.total}>{tier.total} · 3-month commitment</p>
+        <div className={styles.price}><strong>{tier.price}</strong><span>/month</span></div><p className={styles.total}>{tier.total}. Month to month after that.</p>
         <ul className={styles.points}>{tier.points.map(point => <li key={point.title}><span className={styles.check} aria-hidden="true"/><div><h4>{point.title}</h4><p>{point.body}</p></div></li>)}</ul>
-        <div className={styles.tierBottom}><p>Includes every resource and benefit below.</p><a href={bookingAnchor} className={styles.button}>Discuss {tier.flagship ? "VIP" : "the intensive"} with Joshua</a></div>
+        <div className={styles.tierBottom}><p>Includes every resource and benefit below. You can upgrade for more of Jeff’s time at any point.</p><a href={bookingAnchor} className={styles.button}>Discuss {tier.flagship ? "VIP" : "the intensive"} with Joshua</a></div>
       </article>)}</div>
     </div></section>
 
@@ -148,7 +151,7 @@ export default function IntensivePage() {
     <section className={styles.band} aria-labelledby="process-title"><div className={styles.inner}>
       <div className={styles.heading}><p className={styles.eyebrow}>How it works</p><h2 id="process-title">From the first deep dive to the next decision.</h2></div>
       <ol className={styles.steps}>{phases.map(([when,title,body]) => <li key={title}><p className={styles.eyebrow}>{when}</p><h3>{title}</h3><p>{body}</p></li>)}</ol>
-      <div className={styles.after}><h3>After the first three months</h3><p>Continue month to month at a rate and cadence agreed during your intensive, based on Jeff’s involvement. Ongoing support ranges from $1,500–$4,000/month. Cancel anytime after the initial engagement.</p></div>
+      <div className={styles.after}><h3>After the first three months</h3><p>Both plans become month to month after the first three months. You can upgrade for more of Jeff’s time at any point, including during your initial engagement. After the first three months, continue at the level of support that fits your business or cancel anytime.</p></div>
     </div></section>
 
     <section className={`${styles.band} ${styles.white}`} aria-labelledby="proof-title"><div className={styles.inner}>
