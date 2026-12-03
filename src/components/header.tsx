@@ -101,7 +101,6 @@ export function Header() {
           <nav className="lg:hidden pb-5 border-t border-border pt-4">
             <div className="flex flex-col">
               <Link href="/about-jeff" className="py-2.5 text-base font-medium text-foreground" onClick={() => setMobileOpen(false)}>About Jeff</Link>
-              <Link href="/work-with-jeff" className="py-2.5 text-base font-medium text-foreground" onClick={() => setMobileOpen(false)}>Work with Jeff</Link>
               <a href={BOOK_URL} className="py-2.5 text-base font-medium text-foreground">The Book</a>
               <p className="mt-3 pt-4 border-t border-border text-[11px] font-bold uppercase tracking-widest text-muted">Resources</p>
               {resourceLinks.map((link) => (
