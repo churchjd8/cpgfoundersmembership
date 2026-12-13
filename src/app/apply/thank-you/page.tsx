@@ -1,21 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BOOKING_URL } from "@/components/booking-embed";
 
 export const metadata: Metadata = {
   title: "Application Received - Work with Jeff",
-  description: "We've received your application. Book your intro call.",
+  description: "We've received your application. Someone on our team will get back to you shortly.",
   robots: { index: false, follow: false },
 };
 
-// An application goes straight to the intro call booking, no waiting on an
-// email. No price is shown on the site: Joshua's reply
-// (routines/application-reply-drafts.md) lays out the options and pricing.
-//
-// The booking is a link rather than the inline Cal.com embed: as of Nov 2026
-// cal.arkpartners.ai's frame-ancestors policy doesn't list this domain, so the
-// embed renders a dead box for six seconds and falls back anyway. Swap
-// BookingEmbed back in once that header includes cpgfoundersgroup.com.
+// No booking link here on purpose (Dec 2026). The applicant hears back by
+// email first: Joshua's reply (routines/application-reply-drafts.md) lays out
+// the options and pricing, and offers the intro call once they've seen a price.
 export default function ApplyThankYouPage() {
   return (
     <section className="py-16 md:py-24">
@@ -27,29 +21,17 @@ export default function ApplyThankYouPage() {
             </svg>
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
-            Application received. Now pick a time.
+            Application received.
           </h1>
           <p className="mt-4 text-lg text-muted leading-relaxed">
-            Book your intro call with Joshua from Jeff&rsquo;s team. Thirty minutes to talk
-            through where you are, what you&rsquo;re trying to hit, and what working with Jeff
-            would look like. If it isn&rsquo;t a fit, we&rsquo;ll tell you that too.
+            Thanks for taking the time. Someone on our team will get back to you shortly by
+            email with the next steps.
           </p>
         </div>
 
-        <div className="mt-10 rounded-2xl border border-border bg-card p-8 md:p-10 text-center">
-          <a
-            href={BOOKING_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center px-8 py-4 rounded-lg bg-accent hover:bg-accent-dark text-white font-semibold text-lg transition-colors"
-          >
-            Book your intro call &rarr;
-          </a>
-          <p className="mt-4 text-sm text-muted">30 minutes. The scheduler opens in a new tab.</p>
-        </div>
-
-        <p className="mt-6 text-center text-sm text-muted">
-          Joshua will also email you the options and pricing. More on how it works is on{" "}
+        <p className="mt-10 text-center text-sm text-muted">
+          Keep an eye on your inbox (and your spam folder, just in case). In the meantime,
+          more on how it works is on{" "}
           <Link href="/work-with-jeff" className="text-accent font-semibold hover:underline">
             Work with Jeff
           </Link>

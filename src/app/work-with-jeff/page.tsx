@@ -82,7 +82,7 @@ export default function WorkWithJeff() {
       <div className={styles.offer}>
         <div><p className={styles.offerPrice}>By application<span>{ADVISORY_MIN_MONTHS}-month start</span></p><p className={styles.offerNote}>Apply and Joshua sends the options and pricing for where your business is. More time with Jeff is available for brands that need it.</p></div>
         <div className={styles.guarantee}><h4>The guarantee</h4><p>Participate fully, complete the pre-work, and work the strategy. If you don’t see a tangible return after three months, Jeff continues at no cost or refunds the initial engagement. Joshua walks you through the written terms before you commit.</p></div>
-        <Link href="/apply" className={styles.offerButton}>Apply &amp; book an intro call <Arrow/></Link>
+        <Link href="/apply" className={styles.offerButton}>Apply to work with Jeff <Arrow/></Link>
       </div>
     </div></section>
 
@@ -105,7 +105,7 @@ export default function WorkWithJeff() {
       <div className={styles.callPhoto}><Image src="/images/joshua-call.webp" alt="Joshua Church" fill sizes="(max-width:639px) 100vw, 320px"/></div>
       <div><p className={home.eyebrow}>Your intro call</p><h2 id="call-title">Start with 30 minutes with Joshua.</h2><p className={styles.callIntro}>Joshua works with Jeff and talks with every founder first. You’ll cover where your business is, what you’re trying to solve, and whether advisory or a single session is the better fit. If neither is, he’ll tell you.</p>
         <ol className={styles.callSteps}><li><strong>Apply</strong><span>A short application about your business.</span></li><li><strong>Talk with Joshua</strong><span>30 minutes, no pressure.</span></li><li><strong>Kick off with Jeff</strong><span>Your first working session.</span></li></ol>
-        <Link href="/apply" className={styles.callButton}>Apply &amp; book an intro call <Arrow/></Link></div>
+        <Link href="/apply" className={styles.callButton}>Apply to work with Jeff <Arrow/></Link></div>
     </div></section>
 
     <section className={`${styles.band} ${styles.faqBand}`} aria-labelledby="faq-title"><div className={`${styles.inner} ${styles.faq}`}>

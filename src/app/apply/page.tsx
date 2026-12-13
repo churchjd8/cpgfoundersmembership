@@ -73,8 +73,8 @@ export default function WorkWithJeffApplyPage() {
               Apply to Work with Jeff
             </h1>
             <p className="mt-6 text-lg text-white/70 max-w-2xl mx-auto leading-relaxed">
-              Tell us where you are and what you&rsquo;re facing. As soon as you submit, you can
-              book a 30-minute intro call with Joshua from Jeff&rsquo;s team to see if it&rsquo;s a fit.
+              Tell us where you are and what you&rsquo;re facing. Someone on Jeff&rsquo;s team reads
+              every application and will get back to you shortly.
             </p>
           </div>
         </div>
@@ -238,10 +238,10 @@ export default function WorkWithJeffApplyPage() {
                 disabled={status === "loading"}
                 className="w-full px-6 py-3 bg-accent hover:bg-accent-dark text-white font-semibold rounded-lg transition-colors disabled:opacity-50 text-lg"
               >
-                {status === "loading" ? "Submitting..." : "Submit and book my call"}
+                {status === "loading" ? "Submitting..." : "Submit my application"}
               </button>
               <p className="mt-3 text-xs text-muted text-center">
-                Next you&rsquo;ll pick a time for a 30-minute intro call with Joshua.
+                Someone on our team will get back to you shortly by email.
               </p>
             </div>
 

@@ -83,7 +83,7 @@ async function sendNotificationEmail(fields: {
         <p>${fields.breakthrough.replace(/\n/g, "<br>")}</p>
         ${fields.referral ? `<hr><p><strong>How they heard about Jeff:</strong> ${fields.referral}</p>` : ""}
         <hr>
-        <p style="color:#999;font-size:12px;">Submitted from cpgfoundersgroup.com/apply. No price was shown on the site. They were sent straight to the intro call booking; the reply draft carries the options and pricing.</p>
+        <p style="color:#999;font-size:12px;">Submitted from cpgfoundersgroup.com/apply. No price was shown on the site. They were told someone on the team will email them shortly; the reply draft carries the options, pricing and the intro call link.</p>
       `,
     }),
   });

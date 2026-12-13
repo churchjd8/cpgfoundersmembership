@@ -49,7 +49,7 @@ Steps:
 
    https://cpgfoundersgroup.com/work-with-jeff
 
-   If you haven't grabbed a time with me yet, you can do that here:
+   If one of these looks like the kind of support you're after, grab a time with me here:
 
    https://cal.arkpartners.ai/joshua/intro
 
