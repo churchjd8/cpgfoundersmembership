@@ -239,7 +239,17 @@ export default async function HqPage() {
 
         {/* Clients */}
         <div id="clients">
-          <Card title={`Clients (${clients.length})`} right={<SyncButton />}>
+          <Card
+            title={`Clients (${clients.length})`}
+            right={
+              <div className="flex items-center gap-4">
+                <a href={QUICK_LINKS[0].href} target="_blank" rel="noreferrer" className="text-sm text-accent underline">
+                  Roster spreadsheet
+                </a>
+                <SyncButton />
+              </div>
+            }
+          >
             <ul className="divide-y divide-border">
               {clients.map((c) => (
                 <li key={c.email} className="grid gap-x-6 gap-y-2 py-4 sm:grid-cols-[13rem_1fr]">

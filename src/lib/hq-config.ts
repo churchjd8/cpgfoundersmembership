@@ -76,6 +76,11 @@ export const REPORTS: ReportLink[] = [
 ];
 
 export const QUICK_LINKS: ReportLink[] = [
+  {
+    title: "Current client roster (Excel)",
+    note: "Jeff's master list in Dropbox",
+    href: "https://www.dropbox.com/scl/fi/1g6i5ow2iasc8hk1t0wxv/current-client-roster.xlsx?rlkey=xtuqbr8kkbprj40ekv7bznkrf&st=0p5y7k3s&dl=0",
+  },
   { title: "Client command center", note: "Roster, payments, call notes", href: "/admin" },
   { title: "Applications", note: "Who applied to work with you", href: "/admin/applications" },
   { title: "Client billing board", note: "Who is paying what", href: "/clients" },
