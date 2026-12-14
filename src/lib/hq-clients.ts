@@ -6,6 +6,7 @@ import { getSupabaseAdmin } from "@/lib/supabase";
 
 export type HqClient = RosterRow & {
   offStripe: number; // monthly amount paid outside Stripe
+  feeUntil: string | null; // set when the fee is a temporary rate that ends on this date
   monthly: number; // what this client pays per month, Stripe or not
   billing: "paying" | "past_due" | "not_billing";
   lastCallAt: string | null;
@@ -19,6 +20,8 @@ export type HqClient = RosterRow & {
 type Extra = {
   email: string;
   off_stripe_amount: number | null;
+  fee_override: number | null;
+  fee_override_until: string | null;
   last_call_at: string | null;
   last_call_title: string | null;
   next_call_at: string | null;
@@ -42,7 +45,7 @@ export async function getHqClients(): Promise<HqClient[]> {
     supabase
       ? supabase
           .from("admin_clients")
-          .select("email,off_stripe_amount,last_call_at,last_call_title,next_call_at,next_call_title,latest_note,latest_note_at")
+          .select("email,off_stripe_amount,fee_override,fee_override_until,last_call_at,last_call_title,next_call_at,next_call_title,latest_note,latest_note_at")
       : Promise.resolve({ data: [] }),
   ]);
   const extra = new Map<string, Extra>();
@@ -54,12 +57,20 @@ export async function getHqClients(): Promise<HqClient[]> {
     const offStripe = x?.off_stripe_amount || 0;
     const live = r.stripeStatus === "active" || r.stripeStatus === "trialing";
     const pastDue = r.stripeStatus === "past_due" || r.stripeStatus === "unpaid";
-    const stripeMonthly = live || pastDue ? (r.interval === "year" ? r.amount / 12 : r.amount) || 0 : 0;
+    // A temporary agreed rate (e.g. a Stripe schedule that steps a price up for a
+    // few months) wins over the subscription's current price until it expires.
+    const override =
+      x?.fee_override && (!x.fee_override_until || new Date(`${x.fee_override_until}T23:59:59Z`).getTime() > now)
+        ? x.fee_override
+        : null;
+    const stripeMonthly =
+      override ?? (live || pastDue ? (r.interval === "year" ? r.amount / 12 : r.amount) || 0 : 0);
     // A next call that has already happened is stale until the agent refreshes it.
     const nextOk = x?.next_call_at && new Date(x.next_call_at).getTime() > now;
     return {
       ...r,
       offStripe,
+      feeUntil: override ? x?.fee_override_until ?? null : null,
       monthly: stripeMonthly + offStripe,
       billing: pastDue ? "past_due" : live || offStripe > 0 ? "paying" : "not_billing",
       lastCallAt: x?.last_call_at ?? null,

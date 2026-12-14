@@ -265,6 +265,7 @@ export default async function HqPage() {
                           {c.offStripe < c.monthly ? `${money(c.offStripe)} of it off Stripe` : "off Stripe"}
                         </span>
                       ) : null}
+                      {c.feeUntil ? <span className="ml-2 text-xs text-muted">until {shortDate(`${c.feeUntil}T12:00:00Z`)}</span> : null}
                       {c.billing === "past_due" ? (
                         <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-700">past due</span>
                       ) : null}
