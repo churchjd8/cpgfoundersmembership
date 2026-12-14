@@ -1,66 +1,103 @@
-// Jeff's HQ dashboard: the goal areas and report links shown on /hq.
-// Joshua edits this file to update statuses and add new reports.
-// Goal areas mirror the Jeff x Joshua agenda (Dec 2, 2026).
+// Jeff's HQ dashboard: marketing cards, initiatives and report links shown on /hq.
+// Joshua edits this file to update statuses and add new links.
 
 export const COACHING_CLIENT_GOAL = 20; // Dec 2026: 15 active, going to 20
 
-export type GoalArea = {
-  area: string;
-  goal: string;
-  status: string; // one line: where it stands
-  asOf: string; // when the status line was last updated
-  links?: { label: string; href: string }[];
+export type HqLink = { label: string; href: string };
+
+/** MARKETING: one card per audience number. `metric` matches hq_metrics.metric. */
+export type MarketingCard = {
+  metric: "linkedin" | "email" | "whatsapp";
+  title: string;
+  unit: string;
+  goal?: number;
+  source: string; // where the number comes from, shown small under the chart
+  links: HqLink[];
 };
 
-export const GOAL_AREAS: GoalArea[] = [
+export const MARKETING: MarketingCard[] = [
   {
-    area: "Book: The Cold-Pressed Truth",
-    goal: "500 copies + 50 reviews in month one, then the Christmas gift push",
-    status: "Launched Nov 17. Christmas push running, free plus shipping funnel built.",
-    asOf: "Dec 14",
+    metric: "linkedin",
+    title: "LinkedIn",
+    unit: "followers",
+    goal: 12500,
+    source: "From Jeff's LinkedIn profile. Updated when Joshua runs the LinkedIn review.",
+    links: [{ label: "LinkedIn review", href: "https://claude.ai/artifact/SQzqvQMajC8gFz4Em9x68D" }],
+  },
+  {
+    metric: "email",
+    title: "Email",
+    unit: "subscribers",
+    source: "Kajabi subscribed contacts. Updates itself every morning.",
+    links: [{ label: "Blog stats", href: "https://claude.ai/artifact/86WbsZiEfVuvByHHdjdwMu" }],
+  },
+  {
+    metric: "whatsapp",
+    title: "WhatsApp",
+    unit: "founders in the group",
+    source: "WhatsApp has no way to read this automatically. Type the new count in when it changes.",
+    links: [{ label: "Join page", href: "/founders-only" }],
+  },
+];
+
+export type Initiative = {
+  name: string;
+  status: string; // one line: where it stands
+  next: string; // the next step, and whose it is
+  asOf: string;
+  links: HqLink[];
+};
+
+export const INITIATIVES: Initiative[] = [
+  {
+    name: "VC and funded-founder outreach",
+    status: "Plan is written and the Wave 1 emails are drafted. Goal: 3 funded founders into coaching.",
+    next: "Jeff reviews Wave 1, then it goes out.",
+    asOf: "Dec 8",
     links: [
-      { label: "Launch gameplan", href: "/cpt-launch-plan" },
+      { label: "Outbound plan", href: "https://claude.ai/artifact/VW9a1eF3LFD8Viu28D6s4C" },
+      { label: "Wave 1 emails", href: "https://claude.ai/artifact/XhLFbcjPZbaZ1QWDeMcnyw" },
+      { label: "Strategy: VCs + funded founders", href: "https://claude.ai/artifact/A5HjUGxhbNCowprPbiETUG" },
+    ],
+  },
+  {
+    name: "Free plus shipping book funnel",
+    status: "Pages are live as a walkthrough. It does not take payment yet.",
+    next: "Lock the three offers, then connect Stripe to go live.",
+    asOf: "Dec 8",
+    links: [
+      { label: "Funnel", href: "https://thecoldpressedtruth.com/free/" },
+      { label: "Book launch gameplan", href: "/cpt-launch-plan" },
       { label: "Review ask + gift push", href: "https://claude.ai/artifact/456F3xiKknPePDA9sfYKWw" },
     ],
   },
   {
-    area: "MBA for CPG bootcamp funnel",
-    goal: "Opt-in, training, $497 founder offer, 7 follow-up emails",
-    status: "Funnel is built. Waiting on the recorded training before ads go live.",
-    asOf: "Dec 2",
-    links: [{ label: "Opt-in page", href: "/free-training" }],
-  },
-  {
-    area: "LinkedIn",
-    goal: "11,119 to 12,500 followers, founders first, 4 posts a week",
-    status: "Performance review and profile suggestions are ready to read.",
-    asOf: "Dec 2",
-    links: [{ label: "LinkedIn Review", href: "https://claude.ai/artifact/SQzqvQMajC8gFz4Em9x68D" }],
-  },
-  {
-    area: "Babu",
-    goal: "Go / no-go call on Jan 15",
-    status: "$453/mo revenue (4 base + 3 pro). New site + $1.5K ad test proposed.",
+    name: "MBA for CPG Bootcamp",
+    status: "Funnel is built: opt-in, training page with the $497 founder offer, 7 follow-up emails.",
+    next: "Jeff records the training. Then Joshua turns the ads on.",
     asOf: "Dec 2",
     links: [
-      { label: "MRR Review", href: "https://claude.ai/artifact/MnxzQu67hQmmGSYbifZwmA" },
-      { label: "Repositioning brief", href: "https://claude.ai/artifact/AY1UJi2cZVqfvKU2eSZiEk" },
-      { label: "New site", href: "/new-babu" },
+      { label: "Opt-in page", href: "/free-training" },
+      { label: "Training + offer page", href: "/free-training/watch" },
     ],
   },
   {
-    area: "Board seats",
-    goal: "Land board roles through warm LinkedIn asks",
-    status: "Profiles live on two platforms. Wave 1 outreach list is drafted.",
+    name: "Board seats",
+    status: "Profiles are live on two platforms. Wave 1 outreach list is drafted.",
+    next: "Jeff sends the LinkedIn asks.",
     asOf: "Dec 2",
     links: [{ label: "Wave 1 outreach", href: "https://claude.ai/artifact/W317ibNxpB9WudUS2aDLTL" }],
   },
   {
-    area: "Blog",
-    goal: "Go deeper on retailer and channel playbooks",
-    status: "176 posts live. Retailer and channel playbooks are what win.",
+    name: "Babu",
+    status: "$453 a month in revenue. New site and a $1.5K ad test proposed.",
+    next: "Go or no-go call on Jan 15.",
     asOf: "Dec 2",
-    links: [{ label: "Blog stats", href: "https://claude.ai/artifact/86WbsZiEfVuvByHHdjdwMu" }],
+    links: [
+      { label: "MRR review", href: "https://claude.ai/artifact/MnxzQu67hQmmGSYbifZwmA" },
+      { label: "Repositioning brief", href: "https://claude.ai/artifact/AY1UJi2cZVqfvKU2eSZiEk" },
+      { label: "New site", href: "/new-babu" },
+    ],
   },
 ];
 

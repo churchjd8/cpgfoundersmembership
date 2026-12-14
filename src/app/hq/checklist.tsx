@@ -1,7 +1,7 @@
 "use client";
 
 import { useOptimistic, useRef, useState, useTransition } from "react";
-import { addItem, removeItem, syncNotes, toggleItem } from "./actions";
+import { addItem, logMetric, removeItem, syncNotes, toggleItem } from "./actions";
 
 export type HqItem = { id: string; text: string; owner: string; link: string | null; done: boolean };
 
@@ -91,5 +91,41 @@ export function SyncButton() {
       </button>
       {msg ? <span className="text-xs text-muted">{msg}</span> : null}
     </span>
+  );
+}
+
+/** Small "update the number" control on a marketing card. */
+export function MetricUpdate({ metric, current }: { metric: string; current: number | null }) {
+  const [open, setOpen] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  if (!open) {
+    return (
+      <button onClick={() => setOpen(true)} className="text-xs text-muted underline hover:text-accent">
+        Update number
+      </button>
+    );
+  }
+  return (
+    <form
+      ref={formRef}
+      action={async (fd) => {
+        await logMetric(fd);
+        setOpen(false);
+      }}
+      className="flex items-center gap-2"
+    >
+      <input type="hidden" name="metric" value={metric} />
+      <input
+        name="value"
+        inputMode="numeric"
+        autoFocus
+        placeholder={current ? String(current) : "Today's number"}
+        className="w-28 rounded-lg border border-border bg-white px-2 py-1 text-sm outline-none focus:border-accent"
+      />
+      <button className="rounded-lg bg-foreground px-2.5 py-1 text-xs font-medium text-white">Save</button>
+      <button type="button" onClick={() => setOpen(false)} className="text-xs text-muted">
+        Cancel
+      </button>
+    </form>
   );
 }

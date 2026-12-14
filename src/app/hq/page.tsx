@@ -1,13 +1,14 @@
-// Jeff's HQ: one page with everything. Coaching tracker up top, today's call
-// brief, what Joshua needs from Jeff, goal areas, reports, recent call notes.
+// Jeff's HQ: one page with everything. Two big numbers, the docket (what Joshua
+// needs from Jeff), marketing numbers with charts, initiatives, today's calls, links.
 // Gated by the admin password (see middleware GATED_PATHS).
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getHqClients, type HqClient } from "@/lib/hq-clients";
 import { getLatestBrief, prettyDate } from "@/lib/brief";
 import { getSupabaseAdmin } from "@/lib/supabase";
-import { COACHING_CLIENT_GOAL, GOAL_AREAS, QUICK_LINKS, REPORTS } from "@/lib/hq-config";
-import { Checklist, SyncButton, type HqItem } from "./checklist";
+import { COACHING_CLIENT_GOAL, INITIATIVES, MARKETING, QUICK_LINKS, REPORTS } from "@/lib/hq-config";
+import { getMetrics, type Point } from "@/lib/hq-metrics";
+import { Checklist, MetricUpdate, SyncButton, type HqItem } from "./checklist";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -52,8 +53,9 @@ function A({ href, children, className }: { href: string; children: React.ReactN
 
 export default async function HqPage() {
   const supabase = getSupabaseAdmin();
-  const [clients, brief, itemsRes] = await Promise.all([
+  const [clients, metrics, brief, itemsRes] = await Promise.all([
     getHqClients().catch(() => [] as HqClient[]),
+    getMetrics(),
     getLatestBrief(),
     supabase
       ? supabase.from("hq_items").select("id,text,owner,link,done").order("created_at", { ascending: true })
@@ -64,14 +66,7 @@ export default async function HqPage() {
   const forJeff = items.filter((i) => i.owner === "jeff");
   const forJoshua = items.filter((i) => i.owner === "joshua");
 
-  const paying = clients.filter((c) => c.billing === "paying");
-  const pastDue = clients.filter((c) => c.billing === "past_due");
-  const notBilling = clients.filter((c) => c.billing === "not_billing");
-  const mrr = paying.reduce((s, c) => s + c.monthly, 0);
-  const pastDueAmt = pastDue.reduce((s, c) => s + c.monthly, 0);
-  const avg = paying.length ? mrr / paying.length : 0;
-  const pct = Math.min(100, Math.round((clients.length / COACHING_CLIENT_GOAL) * 100));
-  const toGo = Math.max(0, COACHING_CLIENT_GOAL - clients.length);
+  const mrr = clients.filter((c) => c.billing === "paying").reduce((sum, c) => sum + c.monthly, 0);
   const label = (c: HqClient) => c.business || c.name;
 
   const today = todayPT();
@@ -86,171 +81,39 @@ export default async function HqPage() {
             <div className="text-xs text-muted">{prettyDate(today)}. Everything in one place.</div>
           </div>
           <nav className="flex flex-wrap gap-4 text-sm">
+            <a href="#docket" className="text-muted hover:text-accent">Docket</a>
+            <a href="#marketing" className="text-muted hover:text-accent">Marketing</a>
+            <a href="#initiatives" className="text-muted hover:text-accent">Initiatives</a>
             <a href="#today" className="text-muted hover:text-accent">Today</a>
-            <a href="#needs" className="text-muted hover:text-accent">Needs from you</a>
-            <a href="#goals" className="text-muted hover:text-accent">Goals</a>
-            <a href="#clients" className="text-muted hover:text-accent">Clients</a>
             <a href="#reports" className="text-muted hover:text-accent">Reports</a>
           </nav>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
-        {/* Tracker: coaching MRR front and center */}
-        <section className="rounded-xl border border-border bg-white p-5 sm:p-7">
-          <div className="text-xs font-semibold uppercase tracking-wider text-accent">Coaching business</div>
-          <div className="mt-2 grid gap-6 sm:grid-cols-[auto_1fr] sm:items-end">
+      <main className="mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-6">
+        {/* Two big numbers. Client detail stays folded away. */}
+        <section className="rounded-xl border border-border bg-white p-6 sm:p-8">
+          <div className="grid grid-cols-2 gap-6">
             <div>
-              <div className="font-serif text-5xl font-bold tracking-tight">{money(mrr)}</div>
-              <div className="mt-1 text-sm text-muted">a month from {paying.length} paying clients</div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-accent">Clients</div>
+              <div className="mt-1 font-serif text-6xl font-bold tracking-tight sm:text-7xl">{clients.length}</div>
+              <div className="mt-1 text-sm text-muted">Goal: {COACHING_CLIENT_GOAL}</div>
             </div>
             <div>
-              <div className="flex items-baseline justify-between text-sm">
-                <span className="font-medium">
-                  {clients.length} of {COACHING_CLIENT_GOAL} clients
-                </span>
-                <span className="text-muted">{toGo ? `${toGo} to go` : "Goal hit"}</span>
-              </div>
-              <div className="mt-2 h-3 overflow-hidden rounded-full bg-stone-200">
-                <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
-              </div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-accent">MRR</div>
+              <div className="mt-1 font-serif text-6xl font-bold tracking-tight sm:text-7xl">{money(mrr)}</div>
+              <div className="mt-1 text-sm text-muted">a month from coaching</div>
             </div>
           </div>
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Stat label="Active clients" value={String(clients.length)} />
-            <Stat label="Average per paying client" value={`${money(avg)}/mo`} />
-            <Stat label="Past due" value={pastDue.length ? `${money(pastDueAmt)}/mo` : "None"} tone={pastDue.length ? "red" : undefined} />
-            <Stat label="Not billing yet" value={String(notBilling.length)} tone={notBilling.length ? "red" : undefined} />
-          </div>
-          {pastDue.length ? <div className="mt-3 text-sm text-red-700">Past due: {pastDue.map(label).join(", ")}</div> : null}
-          {notBilling.length ? (
-            <div className="mt-1 text-sm text-muted">No active payment on file: {notBilling.map(label).join(", ")}</div>
-          ) : null}
-        </section>
-
-        <div className="grid gap-6 lg:grid-cols-5">
-          {/* Today's calls */}
-          <div id="today" className="lg:col-span-3">
-            <Card
-              title={briefIsToday ? "Today's calls" : brief ? `Last brief: ${prettyDate(brief.payload.date)}` : "Today's calls"}
-              right={<span className="text-xs text-muted">Lands in your inbox at 5:30am PT</span>}
-            >
-              {!brief ? (
-                <p className="text-sm text-muted">
-                  No brief yet. The first one arrives at 5:30am on the next day you have meetings.
-                </p>
-              ) : (
-                <div>
-                  {!briefIsToday ? (
-                    <p className="mb-3 text-sm text-muted">Nothing briefed for today. Showing the most recent one.</p>
-                  ) : null}
-                  {brief.payload.headline ? <p className="mb-2 text-sm text-muted">{brief.payload.headline}</p> : null}
-                  <ul className="divide-y divide-border">
-                    {brief.payload.meetings.map((m, i) => (
-                      <li key={i} className="py-4">
-                        <div className="text-xs font-bold uppercase tracking-wide text-accent">{m.time}</div>
-                        <div className="mt-0.5 font-semibold">
-                          {m.clientEmail ? (
-                            <Link href={`/admin/clients/${encodeURIComponent(m.clientEmail)}`} className="hover:text-accent">
-                              {m.title}
-                            </Link>
-                          ) : (
-                            m.title
-                          )}
-                        </div>
-                        {m.who ? <div className="text-xs text-muted">{m.who}</div> : null}
-                        <p className="mt-2 text-sm leading-relaxed">{m.headsUp}</p>
-                        {m.since?.length ? (
-                          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
-                            {m.since.map((s, j) => (
-                              <li key={j}>{s}</li>
-                            ))}
-                          </ul>
-                        ) : null}
-                        {m.lastCall ? <div className="mt-2 text-xs text-muted">Last call: {m.lastCall}</div> : null}
-                        {m.watch ? (
-                          <div className="mt-2 text-sm">
-                            <span className="font-semibold">Watch for:</span> {m.watch}
-                          </div>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                  {brief.payload.skipped?.length ? (
-                    <p className="border-t border-border pt-3 text-xs text-muted">
-                      Also on the calendar: {brief.payload.skipped.join(" · ")}
-                    </p>
-                  ) : null}
-                </div>
-              )}
-            </Card>
-          </div>
-
-          <div className="space-y-6 lg:col-span-2">
-            {/* Needs from Jeff */}
-            <div id="needs">
-              <Card title="Joshua needs from you">
-                <Checklist items={forJeff} owner="jeff" placeholder="Add something Jeff needs to do" />
-              </Card>
+          <details id="clients" className="mt-6 border-t border-border pt-4">
+            <summary className="cursor-pointer text-sm font-medium text-accent">Show all {clients.length} clients</summary>
+            <div className="mt-3 flex flex-wrap items-center gap-4">
+              <a href={QUICK_LINKS[0].href} target="_blank" rel="noreferrer" className="text-sm text-accent underline">
+                Roster spreadsheet
+              </a>
+              <SyncButton />
             </div>
-            <Card title="You need from Joshua">
-              <Checklist items={forJoshua} owner="joshua" placeholder="Ask Joshua for something" />
-            </Card>
-            {brief?.payload.upcoming?.length ? (
-              <Card title="Coming up this week">
-                <ul className="divide-y divide-border text-sm">
-                  {brief.payload.upcoming.map((u, i) => (
-                    <li key={i} className="py-2">
-                      <div className="text-xs text-muted">{u.when}</div>
-                      <div className="font-medium">{u.title}</div>
-                      {u.who ? <div className="text-xs text-muted">{u.who}</div> : null}
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            ) : null}
-          </div>
-        </div>
-
-        {/* Goal areas */}
-        <div id="goals">
-          <Card title="Where everything stands">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {GOAL_AREAS.map((g) => (
-                <div key={g.area} className="rounded-lg border border-border p-4">
-                  <div className="font-semibold">{g.area}</div>
-                  <div className="mt-1 text-xs text-muted">Goal: {g.goal}</div>
-                  <p className="mt-2 text-sm leading-snug">{g.status}</p>
-                  <div className="mt-1 text-[11px] text-muted">Updated {g.asOf}</div>
-                  {g.links?.length ? (
-                    <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                      {g.links.map((l) => (
-                        <A key={l.href} href={l.href} className="text-accent underline">
-                          {l.label}
-                        </A>
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
-              ))}
-            </div>
-          </Card>
-        </div>
-
-        {/* Clients */}
-        <div id="clients">
-          <Card
-            title={`Clients (${clients.length})`}
-            right={
-              <div className="flex items-center gap-4">
-                <a href={QUICK_LINKS[0].href} target="_blank" rel="noreferrer" className="text-sm text-accent underline">
-                  Roster spreadsheet
-                </a>
-                <SyncButton />
-              </div>
-            }
-          >
-            <ul className="divide-y divide-border">
+            <ul className="mt-2 divide-y divide-border">
               {clients.map((c) => (
                 <li key={c.email} className="grid gap-x-6 gap-y-2 py-4 sm:grid-cols-[13rem_1fr]">
                   <div>
@@ -260,17 +123,9 @@ export default async function HqPage() {
                     <div className="text-xs text-muted">{c.name}</div>
                     <div className="mt-1 text-sm">
                       {c.monthly ? `${money(c.monthly)}/mo` : <span className="text-muted">$0</span>}
-                      {c.offStripe ? (
-                        <span className="ml-2 text-xs text-muted">
-                          {c.offStripe < c.monthly ? `${money(c.offStripe)} of it off Stripe` : "off Stripe"}
-                        </span>
-                      ) : null}
                       {c.feeUntil ? <span className="ml-2 text-xs text-muted">until {shortDate(`${c.feeUntil}T12:00:00Z`)}</span> : null}
                       {c.billing === "past_due" ? (
                         <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-700">past due</span>
-                      ) : null}
-                      {c.billing === "not_billing" ? (
-                        <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">not billing</span>
                       ) : null}
                     </div>
                   </div>
@@ -295,20 +150,151 @@ export default async function HqPage() {
                             {c.nextCallTitle ? <span className="text-muted"> · {c.nextCallTitle}</span> : null}
                           </>
                         ) : (
-                          <span className="font-medium text-amber-700">nothing booked</span>
+                          <span className="text-muted">nothing booked</span>
                         )}
                       </span>
                     </div>
                     {c.latestNote ? <p className="mt-2 text-sm leading-relaxed">{c.latestNote}</p> : null}
-                    {c.latestNoteAt ? (
-                      <div className="mt-1 text-[11px] text-muted">Note updated {shortDate(c.latestNoteAt)}</div>
-                    ) : null}
                   </div>
                 </li>
               ))}
             </ul>
-          </Card>
-        </div>
+          </details>
+        </section>
+
+        {/* On the docket for Jeff */}
+        <section id="docket" className="rounded-xl border-2 border-foreground bg-white p-6 sm:p-8">
+          <h2 className="font-serif text-2xl font-bold tracking-tight sm:text-3xl">On the docket for Jeff</h2>
+          <p className="mt-1 text-sm text-muted">What Joshua needs from you. Check it off when it is done.</p>
+          <div className="mt-4 text-base">
+            <Checklist items={forJeff} owner="jeff" placeholder="Add something Jeff needs to do" />
+          </div>
+          <details className="mt-6 border-t border-border pt-4" open={forJoshua.some((i) => !i.done)}>
+            <summary className="cursor-pointer text-sm font-medium text-accent">
+              Need something from Joshua? ({forJoshua.filter((i) => !i.done).length} open)
+            </summary>
+            <div className="mt-2">
+              <Checklist items={forJoshua} owner="joshua" placeholder="Ask Joshua for something" />
+            </div>
+          </details>
+        </section>
+
+        {/* Marketing */}
+        <section id="marketing">
+          <SectionTitle>Marketing</SectionTitle>
+          <div className="grid gap-4 md:grid-cols-3">
+            {MARKETING.map((m) => {
+              const pts = metrics[m.metric];
+              const last = pts[pts.length - 1];
+              const first = pts[0];
+              const gain = last && first ? last.value - first.value : 0;
+              return (
+                <div key={m.metric} className="rounded-xl border border-border bg-white p-5">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-accent">{m.title}</div>
+                  <div className="mt-1 font-serif text-5xl font-bold tracking-tight">{last ? last.value.toLocaleString() : "?"}</div>
+                  <div className="mt-1 text-sm text-muted">
+                    {m.unit}
+                    {m.goal ? ` · goal ${m.goal.toLocaleString()}` : ""}
+                  </div>
+                  <div className="mt-4">
+                    <GrowthChart points={pts} />
+                  </div>
+                  {pts.length > 1 ? (
+                    <div className="mt-2 text-sm">
+                      <span className="font-semibold">+{gain.toLocaleString()}</span>
+                      <span className="text-muted"> since {shortDay(first.day)}</span>
+                    </div>
+                  ) : null}
+                  <p className="mt-2 text-xs leading-snug text-muted">{m.source}</p>
+                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                    {m.links.map((l) => (
+                      <A key={l.href} href={l.href} className="text-accent underline">
+                        {l.label}
+                      </A>
+                    ))}
+                    {m.metric !== "email" ? <MetricUpdate metric={m.metric} current={last?.value ?? null} /> : null}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Initiatives */}
+        <section id="initiatives">
+          <SectionTitle>Initiatives</SectionTitle>
+          <div className="divide-y divide-border rounded-xl border border-border bg-white">
+            {INITIATIVES.map((i) => (
+              <div key={i.name} className="grid gap-x-6 gap-y-2 p-5 sm:grid-cols-[15rem_1fr]">
+                <div>
+                  <div className="font-semibold">{i.name}</div>
+                  <div className="mt-0.5 text-[11px] text-muted">Updated {i.asOf}</div>
+                </div>
+                <div>
+                  <p className="text-sm leading-relaxed">{i.status}</p>
+                  <p className="mt-1 text-sm leading-relaxed">
+                    <span className="font-semibold">Next: </span>
+                    {i.next}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                    {i.links.map((l) => (
+                      <A key={l.href} href={l.href} className="text-accent underline">
+                        {l.label}
+                      </A>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Today's calls: the 5:30am brief, folded */}
+        <section id="today" className="rounded-xl border border-border bg-white p-5 sm:p-6">
+          <details>
+            <summary className="cursor-pointer">
+              <span className="font-serif text-lg font-bold tracking-tight">
+                {briefIsToday ? "Today's calls" : brief ? `Call brief: ${prettyDate(brief.payload.date)}` : "Today's calls"}
+              </span>
+              <span className="ml-3 text-xs text-muted">
+                {brief ? `${brief.payload.meetings.length} meetings · also in your inbox at 5:30am PT` : "Arrives at 5:30am PT on days with meetings"}
+              </span>
+            </summary>
+            {brief ? (
+              <div className="mt-3">
+                {brief.payload.headline ? <p className="mb-2 text-sm text-muted">{brief.payload.headline}</p> : null}
+                <ul className="divide-y divide-border">
+                  {brief.payload.meetings.map((m, i) => (
+                    <li key={i} className="py-4">
+                      <div className="text-xs font-bold uppercase tracking-wide text-accent">{m.time}</div>
+                      <div className="mt-0.5 font-semibold">{m.title}</div>
+                      {m.who ? <div className="text-xs text-muted">{m.who}</div> : null}
+                      <p className="mt-2 text-sm leading-relaxed">{m.headsUp}</p>
+                      {m.since?.length ? (
+                        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
+                          {m.since.map((x, j) => (
+                            <li key={j}>{x}</li>
+                          ))}
+                        </ul>
+                      ) : null}
+                      {m.lastCall ? <div className="mt-2 text-xs text-muted">Last call: {m.lastCall}</div> : null}
+                      {m.watch ? (
+                        <div className="mt-2 text-sm">
+                          <span className="font-semibold">Watch for:</span> {m.watch}
+                        </div>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+                {brief.payload.upcoming?.length ? (
+                  <p className="border-t border-border pt-3 text-xs text-muted">
+                    Coming up: {brief.payload.upcoming.map((u) => `${u.when} ${u.title}`).join(" · ")}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+          </details>
+        </section>
 
         {/* Reports + links */}
         <div id="reports" className="grid gap-6 lg:grid-cols-2">
@@ -320,6 +306,63 @@ export default async function HqPage() {
           </Card>
         </div>
       </main>
+    </div>
+  );
+}
+
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return <h2 className="mb-3 font-serif text-2xl font-bold tracking-tight sm:text-3xl">{children}</h2>;
+}
+
+function shortDay(day: string): string {
+  return new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric" }).format(new Date(`${day}T12:00:00Z`));
+}
+
+/** One series over time: a line with a soft fill, first and last dates on the axis. */
+function GrowthChart({ points }: { points: Point[] }) {
+  if (points.length < 2) {
+    return (
+      <div className="flex h-24 items-center justify-center rounded-lg bg-stone-50 text-xs text-muted">
+        The chart starts once there are two readings.
+      </div>
+    );
+  }
+  const W = 300;
+  const H = 96;
+  const pad = 6;
+  const t = points.map((p) => new Date(`${p.day}T12:00:00Z`).getTime());
+  const v = points.map((p) => p.value);
+  const t0 = t[0];
+  const t1 = t[t.length - 1];
+  const lo = Math.min(...v);
+  const hi = Math.max(...v);
+  const span = hi - lo || 1;
+  const x = (i: number) => pad + ((t[i] - t0) / (t1 - t0 || 1)) * (W - pad * 2);
+  const y = (i: number) => H - pad - ((v[i] - lo) / span) * (H - pad * 2);
+  const line = points.map((_, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(i).toFixed(1)}`).join(" ");
+  const area = `${line} L${x(points.length - 1).toFixed(1)},${H} L${x(0).toFixed(1)},${H} Z`;
+  const first = points[0];
+  const last = points[points.length - 1];
+  return (
+    <div>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="h-24 w-full"
+        preserveAspectRatio="none"
+        role="img"
+        aria-label={`${first.value.toLocaleString()} on ${shortDay(first.day)} to ${last.value.toLocaleString()} on ${shortDay(last.day)}`}
+      >
+        <path d={area} style={{ fill: "var(--accent)", opacity: 0.12 }} />
+        <path d={line} style={{ fill: "none", stroke: "var(--accent)", strokeWidth: 2 }} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+      </svg>
+      <div className="mt-1 flex justify-between text-[11px] text-muted">
+        <span>
+          {shortDay(first.day)} · {first.value.toLocaleString()}
+        </span>
+        <span>
+          {shortDay(last.day)} · {last.value.toLocaleString()}
+        </span>
+      </div>
     </div>
   );
 }
@@ -336,14 +379,5 @@ function LinkList({ links }: { links: { title: string; note: string; href: strin
         </li>
       ))}
     </ul>
-  );
-}
-
-function Stat({ label, value, tone }: { label: string; value: string; tone?: "red" }) {
-  return (
-    <div className="rounded-lg border border-border px-3 py-2">
-      <div className="text-[11px] uppercase tracking-wide text-muted">{label}</div>
-      <div className={`text-lg font-semibold ${tone === "red" ? "text-red-600" : ""}`}>{value}</div>
-    </div>
   );
 }

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { ADMIN_COOKIE, isValidToken } from "@/lib/admin-auth";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { syncGranolaIndex } from "@/lib/granola-index";
+import { METRICS, saveMetric, type Metric } from "@/lib/hq-metrics";
 
 async function requireAuth() {
   const token = (await cookies()).get(ADMIN_COOKIE)?.value;
@@ -48,4 +49,14 @@ export async function syncNotes(): Promise<string> {
   } catch (err) {
     return `Sync failed: ${err instanceof Error ? err.message : String(err)}`;
   }
+}
+
+/** Log today's number for LinkedIn followers, email list or WhatsApp members. */
+export async function logMetric(formData: FormData) {
+  await requireAuth();
+  const metric = String(formData.get("metric") || "") as Metric;
+  const value = Number(String(formData.get("value") || "").replace(/[, ]/g, ""));
+  if (!(METRICS as readonly string[]).includes(metric) || !Number.isFinite(value) || value <= 0) return;
+  await saveMetric(metric, value, "entered on HQ");
+  revalidatePath("/hq");
 }
