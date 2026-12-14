@@ -73,12 +73,14 @@ export const INITIATIVES: Initiative[] = [
   },
   {
     name: "MBA for CPG Bootcamp",
-    status: "Funnel is built: opt-in, training page with the $497 founder offer, 7 follow-up emails.",
-    next: "Jeff records the training. Then Joshua turns the ads on.",
-    asOf: "Dec 2",
+    status: "Funnel is built: opt-in, training page with the $497 founder offer, 7 follow-up emails. Script and slides are ready.",
+    next: "Jeff records the training from the script and slides below (about 48 minutes, 39 slides). Then Joshua turns the ads on.",
+    asOf: "Dec 14",
     links: [
       { label: "Opt-in page", href: "/free-training" },
       { label: "Training + offer page", href: "/free-training/watch" },
+      { label: "Recording script (Word)", href: "/hq/file/mba-webinar-script" },
+      { label: "Slides (PowerPoint)", href: "/hq/file/mba-webinar-slides" },
     ],
   },
   {

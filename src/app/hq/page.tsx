@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 const money = (n: number) => `$${Math.round(n).toLocaleString()}`;
-const isExternal = (href: string) => href.startsWith("http");
+const isExternal = (href: string) => href.startsWith("http") || href.startsWith("/hq/file/");
 
 function todayPT(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());
