@@ -6,7 +6,7 @@ import Link from "next/link";
 import { getHqClients, type HqClient } from "@/lib/hq-clients";
 import { getLatestBrief, prettyDate } from "@/lib/brief";
 import { getSupabaseAdmin } from "@/lib/supabase";
-import { COACHING_CLIENT_GOAL, INITIATIVES, MARKETING, QUICK_LINKS, REPORTS } from "@/lib/hq-config";
+import { COACHING_CLIENT_GOAL, INITIATIVES, KEY_FOCUS, MARKETING, QUICK_LINKS, REPORTS } from "@/lib/hq-config";
 import { getMetrics, type Point } from "@/lib/hq-metrics";
 import { Checklist, MetricUpdate, SyncButton, type HqItem } from "./checklist";
 
@@ -223,6 +223,17 @@ export default async function HqPage() {
         {/* Initiatives */}
         <section id="initiatives">
           <SectionTitle>Initiatives</SectionTitle>
+          {KEY_FOCUS.length ? (
+            <div className="mb-4 rounded-xl border border-border bg-white p-5">
+              <div className="text-xs font-semibold uppercase tracking-wider text-accent">Key focus right now</div>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-base">
+                {KEY_FOCUS.map((f) => (
+                  <li key={f}>{f}</li>
+                ))}
+              </ul>
+              <div className="mt-2 text-xs text-muted">What Joshua is working on this week.</div>
+            </div>
+          ) : null}
           <div className="divide-y divide-border rounded-xl border border-border bg-white">
             {INITIATIVES.map((i) => (
               <div key={i.name} className="grid gap-x-6 gap-y-2 p-5 sm:grid-cols-[15rem_1fr]">

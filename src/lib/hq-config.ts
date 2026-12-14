@@ -40,6 +40,14 @@ export const MARKETING: MarketingCard[] = [
   },
 ];
 
+/** What Joshua is working on right now. Shown as bullets above the initiatives. */
+export const KEY_FOCUS: string[] = [
+  "Send the blunt post for one-on-one work",
+  "Build a Grok bot for VC outreach",
+  "Send the price increase notice to clients",
+  "Free plus shipping funnel",
+];
+
 export type Initiative = {
   name: string;
   status: string; // one line: where it stands
