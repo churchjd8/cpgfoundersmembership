@@ -3,7 +3,7 @@
 // Gated by the admin password (see middleware GATED_PATHS).
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getCoachingBook, type RosterRow } from "@/lib/admin-data";
+import { getHqClients, type HqClient } from "@/lib/hq-clients";
 import { getLatestBrief, prettyDate } from "@/lib/brief";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { COACHING_CLIENT_GOAL, GOAL_AREAS, QUICK_LINKS, REPORTS } from "@/lib/hq-config";
@@ -16,7 +16,6 @@ export const metadata: Metadata = {
 };
 
 const money = (n: number) => `$${Math.round(n).toLocaleString()}`;
-const monthly = (r: RosterRow) => (r.interval === "year" ? r.amount / 12 : r.amount) || 0;
 const isExternal = (href: string) => href.startsWith("http");
 
 function todayPT(): string {
@@ -53,14 +52,11 @@ function A({ href, children, className }: { href: string; children: React.ReactN
 
 export default async function HqPage() {
   const supabase = getSupabaseAdmin();
-  const [roster, brief, itemsRes, notesRes] = await Promise.all([
-    getCoachingBook().catch(() => [] as RosterRow[]),
+  const [clients, brief, itemsRes] = await Promise.all([
+    getHqClients().catch(() => [] as HqClient[]),
     getLatestBrief(),
     supabase
       ? supabase.from("hq_items").select("id,text,owner,link,done").order("created_at", { ascending: true })
-      : Promise.resolve({ data: [] }),
-    supabase
-      ? supabase.from("call_notes").select("client_email,title,meeting_date").order("meeting_date", { ascending: false }).limit(60)
       : Promise.resolve({ data: [] }),
   ]);
 
@@ -68,19 +64,15 @@ export default async function HqPage() {
   const forJeff = items.filter((i) => i.owner === "jeff");
   const forJoshua = items.filter((i) => i.owner === "joshua");
 
-  const active = roster.filter((r) => r.stripeStatus === "active" || r.stripeStatus === "trialing");
-  const pastDue = roster.filter((r) => r.stripeStatus === "past_due" || r.stripeStatus === "unpaid");
-  const mrr = active.reduce((s, r) => s + monthly(r), 0);
-  const avg = active.length ? mrr / active.length : 0;
-  const pct = Math.min(100, Math.round((active.length / COACHING_CLIENT_GOAL) * 100));
-  const toGo = Math.max(0, COACHING_CLIENT_GOAL - active.length);
-
-  // Most recent call note per client.
-  const lastNote = new Map<string, { title: string | null; meeting_date: string | null }>();
-  for (const n of ((notesRes as { data: { client_email: string; title: string | null; meeting_date: string | null }[] | null }).data || [])) {
-    const k = n.client_email.toLowerCase();
-    if (!lastNote.has(k)) lastNote.set(k, n);
-  }
+  const paying = clients.filter((c) => c.billing === "paying");
+  const pastDue = clients.filter((c) => c.billing === "past_due");
+  const notBilling = clients.filter((c) => c.billing === "not_billing");
+  const mrr = paying.reduce((s, c) => s + c.monthly, 0);
+  const pastDueAmt = pastDue.reduce((s, c) => s + c.monthly, 0);
+  const avg = paying.length ? mrr / paying.length : 0;
+  const pct = Math.min(100, Math.round((clients.length / COACHING_CLIENT_GOAL) * 100));
+  const toGo = Math.max(0, COACHING_CLIENT_GOAL - clients.length);
+  const label = (c: HqClient) => c.business || c.name;
 
   const today = todayPT();
   const briefIsToday = brief?.payload.date === today;
@@ -110,31 +102,29 @@ export default async function HqPage() {
           <div className="mt-2 grid gap-6 sm:grid-cols-[auto_1fr] sm:items-end">
             <div>
               <div className="font-serif text-5xl font-bold tracking-tight">{money(mrr)}</div>
-              <div className="mt-1 text-sm text-muted">monthly recurring revenue, live Stripe subscriptions</div>
+              <div className="mt-1 text-sm text-muted">a month from {paying.length} paying clients</div>
             </div>
             <div>
               <div className="flex items-baseline justify-between text-sm">
                 <span className="font-medium">
-                  {active.length} of {COACHING_CLIENT_GOAL} clients
+                  {clients.length} of {COACHING_CLIENT_GOAL} clients
                 </span>
                 <span className="text-muted">{toGo ? `${toGo} to go` : "Goal hit"}</span>
               </div>
               <div className="mt-2 h-3 overflow-hidden rounded-full bg-stone-200">
                 <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
               </div>
-              <div className="mt-2 text-xs text-muted">Top priority: 3 funded founders into coaching.</div>
             </div>
           </div>
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Stat label="Active clients" value={String(active.length)} />
-            <Stat label="Average per client" value={`${money(avg)}/mo`} />
-            <Stat label="Annual run rate" value={money(mrr * 12)} />
-            <Stat label="Past due" value={String(pastDue.length)} tone={pastDue.length ? "red" : undefined} />
+            <Stat label="Active clients" value={String(clients.length)} />
+            <Stat label="Average per paying client" value={`${money(avg)}/mo`} />
+            <Stat label="Past due" value={pastDue.length ? `${money(pastDueAmt)}/mo` : "None"} tone={pastDue.length ? "red" : undefined} />
+            <Stat label="Not billing yet" value={String(notBilling.length)} tone={notBilling.length ? "red" : undefined} />
           </div>
-          {pastDue.length ? (
-            <div className="mt-3 text-sm text-red-700">
-              Past due: {pastDue.map((r) => r.business || r.name).join(", ")}
-            </div>
+          {pastDue.length ? <div className="mt-3 text-sm text-red-700">Past due: {pastDue.map(label).join(", ")}</div> : null}
+          {notBilling.length ? (
+            <div className="mt-1 text-sm text-muted">No active payment on file: {notBilling.map(label).join(", ")}</div>
           ) : null}
         </section>
 
@@ -249,52 +239,59 @@ export default async function HqPage() {
 
         {/* Clients */}
         <div id="clients">
-          <Card title="Clients" right={<SyncButton />}>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted">
-                    <th className="py-2 pr-4 font-medium">Client</th>
-                    <th className="py-2 pr-4 font-medium">Plan</th>
-                    <th className="py-2 pr-4 font-medium">Last call</th>
-                    <th className="py-2 font-medium">Notes</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {[...active, ...pastDue].map((r) => {
-                    const n = lastNote.get(r.email.toLowerCase());
-                    const bad = r.stripeStatus === "past_due" || r.stripeStatus === "unpaid";
-                    return (
-                      <tr key={r.email}>
-                        <td className="py-2 pr-4">
-                          <div className="font-medium">{r.business || r.name}</div>
-                          <div className="text-xs text-muted">{r.name}</div>
-                        </td>
-                        <td className="py-2 pr-4 whitespace-nowrap">
-                          {r.amount ? `${money(monthly(r))}/mo` : <span className="text-muted">no sub</span>}
-                          {bad ? <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-700">past due</span> : null}
-                        </td>
-                        <td className="py-2 pr-4">
-                          {n ? (
-                            <>
-                              <span className="whitespace-nowrap">{shortDate(n.meeting_date)}</span>
-                              <span className="ml-2 text-xs text-muted">{n.title}</span>
-                            </>
-                          ) : (
-                            <span className="text-muted">none on file</span>
-                          )}
-                        </td>
-                        <td className="py-2">
-                          <Link href={`/admin/clients/${encodeURIComponent(r.email)}`} className="text-accent underline">
-                            open
-                          </Link>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+          <Card title={`Clients (${clients.length})`} right={<SyncButton />}>
+            <ul className="divide-y divide-border">
+              {clients.map((c) => (
+                <li key={c.email} className="grid gap-x-6 gap-y-2 py-4 sm:grid-cols-[13rem_1fr]">
+                  <div>
+                    <Link href={`/admin/clients/${encodeURIComponent(c.email)}`} className="font-semibold hover:text-accent">
+                      {label(c)}
+                    </Link>
+                    <div className="text-xs text-muted">{c.name}</div>
+                    <div className="mt-1 text-sm">
+                      {c.monthly ? `${money(c.monthly)}/mo` : <span className="text-muted">$0</span>}
+                      {c.offStripe ? <span className="ml-2 text-xs text-muted">off Stripe</span> : null}
+                      {c.billing === "past_due" ? (
+                        <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-700">past due</span>
+                      ) : null}
+                      {c.billing === "not_billing" ? (
+                        <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">not billing</span>
+                      ) : null}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                      <span>
+                        <span className="text-muted">Last call: </span>
+                        {c.lastCallAt ? (
+                          <>
+                            <span className="font-medium">{shortDate(c.lastCallAt)}</span>
+                            {c.lastCallTitle ? <span className="text-muted"> · {c.lastCallTitle}</span> : null}
+                          </>
+                        ) : (
+                          <span className="text-muted">none found</span>
+                        )}
+                      </span>
+                      <span>
+                        <span className="text-muted">Next: </span>
+                        {c.nextCallAt ? (
+                          <>
+                            <span className="font-medium">{shortDate(c.nextCallAt)}</span>
+                            {c.nextCallTitle ? <span className="text-muted"> · {c.nextCallTitle}</span> : null}
+                          </>
+                        ) : (
+                          <span className="font-medium text-amber-700">nothing booked</span>
+                        )}
+                      </span>
+                    </div>
+                    {c.latestNote ? <p className="mt-2 text-sm leading-relaxed">{c.latestNote}</p> : null}
+                    {c.latestNoteAt ? (
+                      <div className="mt-1 text-[11px] text-muted">Note updated {shortDate(c.latestNoteAt)}</div>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
           </Card>
         </div>
 

@@ -90,6 +90,26 @@ Short and specific beats complete.
    A response of `"sent": true` means Jeff has it. `"skippedSend": "already sent today"`
    means an earlier run already emailed him: that is fine, stop.
 
+9. **Refresh the client tracker (every run, even on days with no meetings).** The HQ
+   page shows each coaching client's last call, next call and a short note.
+   - `GET https://cpgfoundersgroup.com/api/hq/clients` (same Bearer token) returns the
+     roster with each client's email, alt emails and what is on file now.
+   - Pull Jeff's calendar for the last 2 days and the next 45 days. Match events to
+     clients by attendee email or alt email (any address on the client's domain counts),
+     or by the brand or founder name in the title. Ignore cancelled events and group
+     events with more than 10 attendees.
+   - For each client with something new, POST only what changed:
+     `{"clients":[{"email":"<roster email>","last_call_at":"<event start, ISO with offset>",
+     "last_call_title":"<short label>","next_call_at":"...","next_call_title":"...",
+     "latest_note":"..."}]}` to the same URL. Send `null` for `next_call_at` and
+     `next_call_title` when a call that was on file is gone from the calendar.
+   - Rewrite `latest_note` only for clients who had a call yesterday or today, or whose
+     email since the note date changes the picture. 2 to 4 plain sentences, written to
+     Jeff ("you"): what the last call covered, what each side owes, anything from email
+     since. Use the notes from step 4's context API and the JEFF EMAIL search. If a call
+     has no recorded notes, say so. Leave out anything marked confidential in an email.
+   - Never change billing or the roster itself. Those are Joshua's.
+
 ## Writing rules
 
 - Plain, direct, specific. Names, numbers, dates. No filler, no pep talk, no "this

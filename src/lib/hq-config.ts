@@ -2,7 +2,7 @@
 // Joshua edits this file to update statuses and add new reports.
 // Goal areas mirror the Jeff x Joshua agenda (Dec 2, 2026).
 
-export const COACHING_CLIENT_GOAL = 20;
+export const COACHING_CLIENT_GOAL = 20; // Dec 2026: 15 active, going to 20
 
 export type GoalArea = {
   area: string;
