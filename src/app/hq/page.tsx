@@ -250,7 +250,11 @@ export default async function HqPage() {
                     <div className="text-xs text-muted">{c.name}</div>
                     <div className="mt-1 text-sm">
                       {c.monthly ? `${money(c.monthly)}/mo` : <span className="text-muted">$0</span>}
-                      {c.offStripe ? <span className="ml-2 text-xs text-muted">off Stripe</span> : null}
+                      {c.offStripe ? (
+                        <span className="ml-2 text-xs text-muted">
+                          {c.offStripe < c.monthly ? `${money(c.offStripe)} of it off Stripe` : "off Stripe"}
+                        </span>
+                      ) : null}
                       {c.billing === "past_due" ? (
                         <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-700">past due</span>
                       ) : null}
