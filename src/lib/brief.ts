@@ -18,6 +18,7 @@ export type BriefPayload = {
   headline?: string; // one line on the shape of the day
   meetings: BriefMeeting[];
   skipped?: string[]; // events deliberately not briefed
+  upcoming?: { when: string; title: string; who?: string }[]; // next 7 days, dashboard only
 };
 
 export const HQ_URL = "https://cpgfoundersgroup.com/hq";

@@ -131,6 +131,43 @@ export async function getRoster(): Promise<RosterRow[]> {
   return rows.sort((a, b) => rank(a) - rank(b) || b.amount - a.amount);
 }
 
+/**
+ * The coaching book as Stripe actually bills it: every roster row, plus live
+ * coaching-sized subscriptions (>= $500/mo) that are NOT on the curated roster
+ * yet. The curated list drifts when new clients sign, so the HQ tracker counts
+ * from here to keep MRR honest.
+ */
+export async function getCoachingBook(): Promise<RosterRow[]> {
+  const [roster, stripeClients, meta] = await Promise.all([
+    getRoster(),
+    listStripeClients().catch(() => []),
+    getClientMeta(),
+  ]);
+  const claimed = new Set<string>();
+  for (const [email, m] of meta) {
+    claimed.add(email);
+    for (const alt of m.alt_emails || []) claimed.add(alt.toLowerCase());
+  }
+  const LIVE = new Set(["active", "trialing", "past_due", "unpaid"]);
+  const extras: RosterRow[] = stripeClients
+    .filter((s) => !claimed.has(s.email.toLowerCase()) && LIVE.has(s.status))
+    .filter((s) => (s.interval === "year" ? s.amount / 12 : s.amount) >= 500)
+    .map((s) => ({
+      email: s.email.toLowerCase(),
+      name: s.name || s.email,
+      business: null,
+      manualStatus: null,
+      stripeStatus: s.status,
+      amount: s.amount,
+      interval: s.interval,
+      nextCharge: s.nextCharge,
+      card: s.card,
+      inStripe: true,
+      nextCall: null,
+    }));
+  return [...roster, ...extras];
+}
+
 export type CallNote = {
   title: string | null;
   meetingDate: string | null;

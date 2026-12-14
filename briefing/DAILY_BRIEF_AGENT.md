@@ -73,13 +73,19 @@ Short and specific beats complete.
    Also write `headline`: one sentence on the shape of the day ("Six calls, four of them
    Proda. The one to prep for is Harris Teeter at 10.").
 
-7. **Post it.**
+7. **Look ahead (dashboard only, not in the email).** Pull the next 7 days after today
+   from the same calendar and list the external meetings that are 1:1s, coaching client
+   calls, or first meetings (skip recurring team meetings) as
+   `upcoming: [{"when":"Wed Dec 16, 9:00 AM","title":"...","who":"..."}]`. No research
+   needed for these. Titles and names only.
+
+8. **Post it.**
    ```
    curl -s -X POST https://cpgfoundersgroup.com/api/brief \
      -H "Authorization: Bearer $BRIEF_TOKEN" -H "Content-Type: application/json" \
      -d @brief.json
    ```
-   with `{"date":"YYYY-MM-DD","headline":"...","meetings":[...],"skipped":["..."],"send":true}`.
+   with `{"date":"YYYY-MM-DD","headline":"...","meetings":[...],"skipped":["..."],"upcoming":[...],"send":true}`.
    Write the JSON to a file with a heredoc and send it with `-d @file` so quotes survive.
    A response of `"sent": true` means Jeff has it. `"skippedSend": "already sent today"`
    means an earlier run already emailed him: that is fine, stop.
@@ -99,7 +105,7 @@ Short and specific beats complete.
 ## Never
 
 - Never send, draft, reply to, label, archive or delete any email. Jeff's inbox is
-  read-only for you. The only email that goes out is the one the site sends in step 7.
+  read-only for you. The only email that goes out is the one the site sends in step 8.
 - Never create, edit or delete calendar events.
 - Never use `"force": true` and never post the same date twice with different content
   unless the first post failed.

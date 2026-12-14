@@ -33,6 +33,18 @@ create table if not exists public.daily_briefs (
   updated_at timestamptz not null default now()
 );
 
+-- Shared checklist on Jeff's HQ dashboard. owner = who the item is waiting on.
+create table if not exists public.hq_items (
+  id uuid primary key default gen_random_uuid(),
+  text text not null,
+  owner text not null default 'jeff',
+  link text,
+  done boolean not null default false,
+  done_at timestamptz,
+  created_at timestamptz not null default now()
+);
+alter table public.hq_items enable row level security;
+
 alter table public.granola_notes enable row level security;
 alter table public.daily_briefs enable row level security;
 `;
@@ -47,7 +59,7 @@ async function main() {
     console.error(`Failed (${res.status}):`, await res.text());
     process.exit(1);
   }
-  console.log("granola_notes + daily_briefs are ready.");
+  console.log("granola_notes + daily_briefs + hq_items are ready.");
 }
 main();
 export {};

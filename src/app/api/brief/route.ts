@@ -54,6 +54,12 @@ export async function POST(request: Request) {
     headline: body.headline,
     meetings,
     skipped: Array.isArray(body.skipped) ? body.skipped.map(String) : undefined,
+    upcoming: Array.isArray(body.upcoming)
+      ? body.upcoming
+          .filter((u) => u && typeof u.title === "string")
+          .slice(0, 25)
+          .map((u) => ({ when: String(u.when || ""), title: u.title, who: u.who ? String(u.who) : undefined }))
+      : undefined,
   };
 
   const existing = await getBrief(payload.date);

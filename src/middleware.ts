@@ -32,7 +32,7 @@ export async function middleware(req: NextRequest) {
   // Paths outside /admin that still require a login. /jeff-budget carries the
   // full P&L — client counts, churn, cost structure, comp — so it is gated even
   // though it sits at the public root.
-  const GATED_PATHS = ["/jeff-budget"];
+  const GATED_PATHS = ["/jeff-budget", "/hq"];
   const isGatedPath = GATED_PATHS.some(
     (p) => pathname === p || pathname.startsWith(`${p}/`)
   );
