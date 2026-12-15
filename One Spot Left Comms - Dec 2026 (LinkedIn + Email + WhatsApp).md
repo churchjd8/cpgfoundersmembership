@@ -1,5 +1,7 @@
 # One Spot Left Comms (Dec 2026)
 
+> **Superseded Dec 15.** Final copy is in the doc: https://claude.ai/artifact/FmmFeajEHyC1J4vXs4fAGr. Email scheduled Wed Dec 16 7am PT (Kajabi, clients excluded), LinkedIn Wed Dec 16 10am PT. Coke call story moved to Fri Dec 18 10am PT.
+
 Lead offer: one private advisory spot, link to /apply. Strategy Session ($997, full price) is the second option in the email and WhatsApp only. No advisory price in public copy.
 
 ## 1. LinkedIn (story version, link in the FIRST COMMENT)
