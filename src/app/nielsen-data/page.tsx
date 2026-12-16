@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 const included = [
-  "3 data pulls during April – October (beginning, end, and 1 custom pull)",
+  "6 months of access from the day you sign up, with 3 data pulls (beginning, end, and 1 custom pull)",
   "Initial deep dive with Category Management Expert, Angela Cheng",
   "User-friendly templates to transform raw data into actionable competitive intelligence",
   'Panel data on your category and brand (where available)',
@@ -54,7 +54,7 @@ export default function NielsenDataPage() {
               Nielsen Data Program
             </h1>
             <p className="mt-2 text-lg text-white/50">
-              April &ndash; October 2026
+              6 months of access, starting when you sign up
             </p>
             <p className="mt-6 text-lg text-white/70 max-w-2xl leading-relaxed">
               Nielsen data is normally restricted to businesses with at least $20M in annual
@@ -123,9 +123,9 @@ export default function NielsenDataPage() {
           </h2>
           <div className="grid gap-6 md:grid-cols-3">
             {[
-              { when: "April 2026", label: "Baseline pull", desc: "Kick off with a full category snapshot" },
-              { when: "By September 2026", label: "Custom pull", desc: "A tailored pull based on your specific needs" },
-              { when: "October 2026", label: "Final pull", desc: "Perfect timing for fall sell-in buyer meetings" },
+              { when: "At signup", label: "Baseline pull", desc: "Kick off with a full category snapshot" },
+              { when: "Months 2 to 5", label: "Custom pull", desc: "A tailored pull based on your specific needs" },
+              { when: "Month 6", label: "Final pull", desc: "See what changed and walk into buyer meetings with fresh numbers" },
             ].map((step) => (
               <div key={step.when} className="p-6 bg-background rounded-xl border border-border">
                 <span className="inline-block px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-accent mb-3">
@@ -204,7 +204,7 @@ export default function NielsenDataPage() {
             </a>
           </div>
           <p className="mt-6 text-sm text-white/40">
-            Program runs April &ndash; October 2026.
+            Your 6 months of access starts the day you sign up.
           </p>
         </div>
       </section>
