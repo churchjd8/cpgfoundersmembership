@@ -67,7 +67,7 @@ export default function NielsenDataPage() {
                 href="https://buy.stripe.com/3cI14ndnyeHY8kyfexbbG0c"
                 className="inline-flex items-center justify-center px-8 py-4 bg-accent hover:bg-accent-dark text-white font-semibold rounded-lg transition-colors text-lg"
               >
-                Reserve your spot &mdash; $1,500 &rarr;
+                Reserve your spot &mdash; $2,000 &rarr;
               </a>
             </div>
           </div>
@@ -82,7 +82,7 @@ export default function NielsenDataPage() {
               Enterprise-level data, startup-friendly pricing
             </h2>
             <p className="mt-4 text-muted leading-relaxed">
-              A single data pull from Nielsen typically costs $10K or more. For $1,500, you get
+              A single data pull from Nielsen typically costs $10K or more. For $2,000, you get
               multiple pulls and expert Category Management over the full six-month
               period&mdash;comprehensive data across your specific category or categories including
               brand and competitor sales by product, retailer sales, velocity data, and much more.
@@ -194,7 +194,7 @@ export default function NielsenDataPage() {
               href="https://buy.stripe.com/3cI14ndnyeHY8kyfexbbG0c"
               className="inline-flex items-center justify-center px-8 py-4 bg-accent hover:bg-accent-dark text-white font-semibold rounded-lg transition-colors text-lg"
             >
-              Reserve your spot &mdash; $1,500 &rarr;
+              Reserve your spot &mdash; $2,000 &rarr;
             </a>
             <a
               href="mailto:info@teamchurch.co"
