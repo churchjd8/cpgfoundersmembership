@@ -64,7 +64,7 @@ export default function NielsenDataPage() {
             </p>
             <div className="mt-8">
               <a
-                href="https://buy.stripe.com/3cI14ndnyeHY8kyfexbbG0c"
+                href="https://buy.stripe.com/7sY28r0AM57obwK4zTbbG0g"
                 className="inline-flex items-center justify-center px-8 py-4 bg-accent hover:bg-accent-dark text-white font-semibold rounded-lg transition-colors text-lg"
               >
                 Reserve your spot &mdash; $2,000 &rarr;
@@ -191,7 +191,7 @@ export default function NielsenDataPage() {
           </p>
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
             <a
-              href="https://buy.stripe.com/3cI14ndnyeHY8kyfexbbG0c"
+              href="https://buy.stripe.com/7sY28r0AM57obwK4zTbbG0g"
               className="inline-flex items-center justify-center px-8 py-4 bg-accent hover:bg-accent-dark text-white font-semibold rounded-lg transition-colors text-lg"
             >
               Reserve your spot &mdash; $2,000 &rarr;
