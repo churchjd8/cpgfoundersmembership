@@ -1231,5 +1231,12 @@
     "photographerUrl": "https://www.pexels.com/@shameel-mukkath-3421394",
     "pexelsUrl": "https://www.pexels.com/photo/a-green-drink-with-a-straw-and-a-string-17612826/",
     "query": "green juice bottles smoothie fruit vegetables"
+  },
+  "cpg-weighted-vs-numeric-distribution-strategy": {
+    "photoId": 40069127,
+    "photographer": "Clément Proust",
+    "photographerUrl": "https://www.pexels.com/@clement-proust-363898785",
+    "pexelsUrl": "https://www.pexels.com/photo/stocked-grocery-store-aisle-in-tadoussac-40069127/",
+    "query": "supermarket aisle shelves products"
   }
 }
