@@ -51,7 +51,7 @@ export async function syncNotes(): Promise<string> {
   }
 }
 
-/** Log today's number for LinkedIn followers, email list or WhatsApp members. */
+/** Log today's number for book sales, LinkedIn followers, email list or WhatsApp members. */
 export async function logMetric(formData: FormData) {
   await requireAuth();
   const metric = String(formData.get("metric") || "") as Metric;

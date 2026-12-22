@@ -10,6 +10,7 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import {
+  BRIEF_HEADERS,
   briefAuthorized,
   briefSubject,
   getBrief,
@@ -80,6 +81,7 @@ export async function POST(request: Request) {
       to,
       cc,
       replyTo: JOSHUA,
+      headers: BRIEF_HEADERS,
       subject: `${isTest ? "[TEST] " : ""}${briefSubject(payload)}`,
       html: renderBriefHtml(payload),
       text: renderBriefText(payload),

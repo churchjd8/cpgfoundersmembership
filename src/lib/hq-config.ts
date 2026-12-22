@@ -7,7 +7,7 @@ export type HqLink = { label: string; href: string };
 
 /** MARKETING: one card per audience number. `metric` matches hq_metrics.metric. */
 export type MarketingCard = {
-  metric: "linkedin" | "email" | "whatsapp";
+  metric: "books" | "linkedin" | "email" | "whatsapp";
   title: string;
   unit: string;
   goal?: number;
@@ -16,6 +16,13 @@ export type MarketingCard = {
 };
 
 export const MARKETING: MarketingCard[] = [
+  {
+    metric: "books",
+    title: "Book sales",
+    unit: "copies sold since launch",
+    source: "Amazon KDP, lifetime processed orders, ebook and print. Updated weekly.",
+    links: [{ label: "Amazon page", href: "https://www.amazon.com/dp/B0HM123G9W" }],
+  },
   {
     metric: "linkedin",
     title: "LinkedIn",
@@ -70,9 +77,9 @@ export const INITIATIVES: Initiative[] = [
   },
   {
     name: "Free plus shipping book funnel",
-    status: "Pages are live as a walkthrough. It does not take payment yet.",
-    next: "Lock the three offers, then connect Stripe to go live.",
-    asOf: "Dec 8",
+    status: "Pages are live as a walkthrough with three upsells: MBA for CPG, Babu AI Pro and the Fundraising Kit. It does not take payment yet.",
+    next: "Jake Kelfer reviews the offers, then Joshua connects Stripe to go live.",
+    asOf: "Dec 22",
     links: [
       { label: "Funnel", href: "https://thecoldpressedtruth.com/free/" },
       { label: "Book launch gameplan", href: "/cpt-launch-plan" },

@@ -24,7 +24,7 @@ create table if not exists public.granola_notes (
 create index if not exists granola_notes_date_idx on public.granola_notes (meeting_date desc);
 create index if not exists granola_notes_emails_idx on public.granola_notes using gin (emails);
 
--- One row per day: the pre-call brief the 5:30am agent writes.
+-- One row per day: the pre-call brief the morning agent writes.
 create table if not exists public.daily_briefs (
   brief_date date primary key,
   payload jsonb not null,

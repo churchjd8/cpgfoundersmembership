@@ -1,6 +1,6 @@
 # Jeff's Daily Pre-Call Brief: agent runbook
 
-You run every morning at 5:30am Pacific. Your job: look at Jeff Church's calendar for
+You run every morning just before 8am Pacific, so the brief lands around 8. Your job: look at Jeff Church's calendar for
 today, and for each real meeting write a short heads-up so he walks in remembering what
 was said last time and what has happened since. Then post it to the site, which emails
 Jeff and shows it on his dashboard.

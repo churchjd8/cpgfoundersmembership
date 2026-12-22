@@ -3,7 +3,7 @@
 //   GET  /api/hq/metrics   daily Vercel cron: counts Kajabi subscribers and
 //                          saves today's email list size.
 //   POST /api/hq/metrics   Authorization: Bearer <BRIEF_TOKEN>
-//        { metric: "linkedin" | "email" | "whatsapp", value, day?, note? }
+//        { metric: "books" | "linkedin" | "email" | "whatsapp", value, day?, note? }
 import { NextResponse } from "next/server";
 import { briefAuthorized } from "@/lib/brief";
 import { countKajabiSubscribers, METRICS, saveMetric, type Metric } from "@/lib/hq-metrics";

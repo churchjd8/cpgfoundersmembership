@@ -1,8 +1,8 @@
-// Audience numbers tracked over time on /hq: LinkedIn followers, email list,
+// Numbers tracked over time on /hq: book sales, LinkedIn followers, email list,
 // WhatsApp group. One row per metric per day in hq_metrics.
 import { getSupabaseAdmin } from "@/lib/supabase";
 
-export const METRICS = ["linkedin", "email", "whatsapp"] as const;
+export const METRICS = ["books", "linkedin", "email", "whatsapp"] as const;
 export type Metric = (typeof METRICS)[number];
 export type Point = { day: string; value: number };
 
@@ -11,7 +11,7 @@ export function todayPT(): string {
 }
 
 export async function getMetrics(): Promise<Record<Metric, Point[]>> {
-  const out: Record<Metric, Point[]> = { linkedin: [], email: [], whatsapp: [] };
+  const out: Record<Metric, Point[]> = { books: [], linkedin: [], email: [], whatsapp: [] };
   const supabase = getSupabaseAdmin();
   if (!supabase) return out;
   const { data } = await supabase.from("hq_metrics").select("metric,day,value").order("day", { ascending: true });

@@ -1,5 +1,5 @@
-// Jeff's HQ: one page with everything. Two big numbers, the docket (what Joshua
-// needs from Jeff), marketing numbers with charts, initiatives, today's calls, links.
+// Jeff's HQ: one page with everything. Today's calls, two big numbers, the docket (what
+// Joshua needs from Jeff), marketing numbers with charts, initiatives, links.
 // Gated by the admin password (see middleware GATED_PATHS).
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -81,27 +81,80 @@ export default async function HqPage() {
             <div className="text-xs text-muted">{prettyDate(today)}. Everything in one place.</div>
           </div>
           <nav className="flex flex-wrap gap-4 text-sm">
+            <a href="#today" className="text-muted hover:text-accent">Today</a>
             <a href="#docket" className="text-muted hover:text-accent">Docket</a>
             <a href="#marketing" className="text-muted hover:text-accent">Marketing</a>
             <a href="#initiatives" className="text-muted hover:text-accent">Initiatives</a>
-            <a href="#today" className="text-muted hover:text-accent">Today</a>
             <a href="#reports" className="text-muted hover:text-accent">Reports</a>
           </nav>
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-6">
+        {/* Today's calls: the 8am brief. Open when it is today's, folded when it is an older one */}
+        <section id="today" className="rounded-xl border-2 border-accent bg-white p-5 sm:p-6">
+          <details open={briefIsToday}>
+            <summary className="cursor-pointer">
+              <span className="font-serif text-lg font-bold tracking-tight">
+                {briefIsToday ? "Today's calls" : brief ? `Call brief: ${prettyDate(brief.payload.date)}` : "Today's calls"}
+              </span>
+              <span className="ml-3 text-xs text-muted">
+                {brief ? `${brief.payload.meetings.length} meetings · also in your inbox at 8am PT` : "Arrives at 8am PT on days with meetings"}
+              </span>
+            </summary>
+            {brief ? (
+              <div className="mt-3">
+                {brief.payload.headline ? <p className="mb-2 text-sm text-muted">{brief.payload.headline}</p> : null}
+                <ul className="divide-y divide-border">
+                  {brief.payload.meetings.map((m, i) => (
+                    <li key={i}>
+                      <details>
+                      <summary className="cursor-pointer py-3">
+                        <span className="text-xs font-bold uppercase tracking-wide text-accent">{m.time}</span>
+                        <span className="ml-3 font-semibold">{m.title}</span>
+                        {m.who ? <span className="ml-2 text-xs text-muted">{m.who}</span> : null}
+                      </summary>
+                      <div className="pb-4 pl-4">
+                      <p className="mt-2 text-sm leading-relaxed">{m.headsUp}</p>
+                      {m.since?.length ? (
+                        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
+                          {m.since.map((x, j) => (
+                            <li key={j}>{x}</li>
+                          ))}
+                        </ul>
+                      ) : null}
+                      {m.lastCall ? <div className="mt-2 text-xs text-muted">Last call: {m.lastCall}</div> : null}
+                      {m.watch ? (
+                        <div className="mt-2 text-sm">
+                          <span className="font-semibold">Watch for:</span> {m.watch}
+                        </div>
+                      ) : null}
+                      </div>
+                      </details>
+                    </li>
+                  ))}
+                </ul>
+                {brief.payload.upcoming?.length ? (
+                  <p className="border-t border-border pt-3 text-xs text-muted">
+                    Coming up: {brief.payload.upcoming.map((u) => `${u.when} ${u.title}`).join(" · ")}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+          </details>
+        </section>
+
         {/* Two big numbers. Client detail stays folded away. */}
         <section className="rounded-xl border border-border bg-white p-6 sm:p-8">
           <div className="grid grid-cols-2 gap-6">
             <div>
               <div className="text-xs font-semibold uppercase tracking-wider text-accent">Clients</div>
-              <div className="mt-1 font-serif text-6xl font-bold tracking-tight sm:text-7xl">{clients.length}</div>
+              <div className="mt-1 font-serif text-4xl font-bold tracking-tight sm:text-7xl">{clients.length}</div>
               <div className="mt-1 text-sm text-muted">Goal: {COACHING_CLIENT_GOAL}</div>
             </div>
             <div>
               <div className="text-xs font-semibold uppercase tracking-wider text-accent">MRR</div>
-              <div className="mt-1 font-serif text-6xl font-bold tracking-tight sm:text-7xl">{money(mrr)}</div>
+              <div className="mt-1 font-serif text-4xl font-bold tracking-tight sm:text-7xl">{money(mrr)}</div>
               <div className="mt-1 text-sm text-muted">a month from coaching</div>
             </div>
           </div>
@@ -182,7 +235,7 @@ export default async function HqPage() {
         {/* Marketing */}
         <section id="marketing">
           <SectionTitle>Marketing</SectionTitle>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {MARKETING.map((m) => {
               const pts = metrics[m.metric];
               const last = pts[pts.length - 1];
@@ -258,53 +311,6 @@ export default async function HqPage() {
               </div>
             ))}
           </div>
-        </section>
-
-        {/* Today's calls: the 5:30am brief, folded */}
-        <section id="today" className="rounded-xl border border-border bg-white p-5 sm:p-6">
-          <details>
-            <summary className="cursor-pointer">
-              <span className="font-serif text-lg font-bold tracking-tight">
-                {briefIsToday ? "Today's calls" : brief ? `Call brief: ${prettyDate(brief.payload.date)}` : "Today's calls"}
-              </span>
-              <span className="ml-3 text-xs text-muted">
-                {brief ? `${brief.payload.meetings.length} meetings · also in your inbox at 5:30am PT` : "Arrives at 5:30am PT on days with meetings"}
-              </span>
-            </summary>
-            {brief ? (
-              <div className="mt-3">
-                {brief.payload.headline ? <p className="mb-2 text-sm text-muted">{brief.payload.headline}</p> : null}
-                <ul className="divide-y divide-border">
-                  {brief.payload.meetings.map((m, i) => (
-                    <li key={i} className="py-4">
-                      <div className="text-xs font-bold uppercase tracking-wide text-accent">{m.time}</div>
-                      <div className="mt-0.5 font-semibold">{m.title}</div>
-                      {m.who ? <div className="text-xs text-muted">{m.who}</div> : null}
-                      <p className="mt-2 text-sm leading-relaxed">{m.headsUp}</p>
-                      {m.since?.length ? (
-                        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
-                          {m.since.map((x, j) => (
-                            <li key={j}>{x}</li>
-                          ))}
-                        </ul>
-                      ) : null}
-                      {m.lastCall ? <div className="mt-2 text-xs text-muted">Last call: {m.lastCall}</div> : null}
-                      {m.watch ? (
-                        <div className="mt-2 text-sm">
-                          <span className="font-semibold">Watch for:</span> {m.watch}
-                        </div>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-                {brief.payload.upcoming?.length ? (
-                  <p className="border-t border-border pt-3 text-xs text-muted">
-                    Coming up: {brief.payload.upcoming.map((u) => `${u.when} ${u.title}`).join(" · ")}
-                  </p>
-                ) : null}
-              </div>
-            ) : null}
-          </details>
         </section>
 
         {/* Reports + links */}
